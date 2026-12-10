@@ -42,9 +42,10 @@ function problem(over: Partial<MpcProblem> = {}): MpcProblem {
 
 describe('MPC 動態規劃', () => {
   it('求解時間 < 50 ms', () => {
-    solveMpc(problem()); // 暖機（JIT）
-    const r = solveMpc(problem());
-    expect(r.solveMs).toBeLessThan(50);
+    // 暖機（JIT）後取 7 次的中位數，避免 CI 共用主機上單次計時的雜訊
+    for (let i = 0; i < 3; i++) solveMpc(problem());
+    const times = Array.from({ length: 7 }, () => solveMpc(problem()).solveMs).sort((a, b) => a - b);
+    expect(times[3]).toBeLessThan(50);
   });
   it('預測 DO 不低於目標（可行時）', () => {
     const r = solveMpc(problem());

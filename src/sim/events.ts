@@ -1,7 +1,7 @@
 /**
  * 事件旁白：依實際模擬數值動態產生提示文字（不寫死）
  */
-import { TIER_LABEL, Tier } from '../config';
+import { SIM, TIER_LABEL, Tier } from '../config';
 import { Simulation, StepInfo } from './engine';
 import { mpcTarget } from './settings';
 import { tierAt } from './tariff';
@@ -85,7 +85,8 @@ export class EventDetector {
       out.push(this.ev(m, 'danger', `${t} 網路中斷｜硬體自動接管｜水車強制全開（${n} 台）`, true));
     }
     if (info.smart.failsafeEnded) {
-      out.push(this.ev(m, 'ok', `${t} 網路恢復｜控制器以實測 DO ${f1(doC)} mg/L 重新規劃｜開啟 ${n} 台`, true));
+      out.push(this.ev(m, 'ok',
+        `${t} 網路恢復｜控制器以實測 DO ${f1(doC)} mg/L 重新規劃｜開啟 ${n} 台｜本次接管額外電費 ${Math.round(sim.takeoverExtraCost)} 元`, true));
     }
     // 安全層
     if (info.smart.safetyTriggered) {
@@ -145,24 +146,34 @@ export class EventDetector {
       const label = id === 'A' ? '傳統全開' : id === 'B' ? '固定定時' : '智慧排程';
       if (!this.belowFlag[id] && r.do < s.threshold) {
         this.belowFlag[id] = true;
-        out.push(this.ev(m, 'warn', `${t} ${label}池 DO 降至 ${f1(r.do)} mg/L｜低於安全閾值 ${f1(s.threshold)}`, true));
+        out.push(this.ev(m, 'warn', `${t} ${label} DO 跌破 ${f1(s.threshold)}（${r.do.toFixed(2)} mg/L）｜低於安全閾值，白蝦開始緊迫`, true));
       }
-      if (!this.distressFlag[id] && r.do < 3) {
+      if (!this.distressFlag[id] && r.do < SIM.shrimpDistressDO) {
         this.distressFlag[id] = true;
-        out.push(this.ev(m, 'danger', `${t} ${label}池 DO ${f1(r.do)} mg/L｜白蝦浮頭缺氧！`, true));
+        out.push(this.ev(m, 'danger', `${t} ${label} DO 降至 ${f1(r.do)} mg/L｜白蝦浮頭缺氧！`, true));
       }
       if (r.do >= s.threshold + 0.5) this.belowFlag[id] = false;
-      if (r.do >= 3.5) this.distressFlag[id] = false;
+      if (r.do >= SIM.shrimpDistressDO + 0.5) this.distressFlag[id] = false;
     }
 
     if (sim.done && !this.ended) {
       this.ended = true;
-      const sv = sim.savings();
-      const a = sim.runs.A;
       out.push(this.ev(sim.minute, 'ok',
-        `24:00 模擬結束｜智慧排程較傳統全開節省 ${(sv.cost * 100).toFixed(1)}% 電費（${Math.round(a.cost - C.cost)} 元）、` +
-        `${(a.kWh - C.kWh).toFixed(0)} 度電、${(a.co2 - C.co2).toFixed(1)} kgCO₂e｜最低 DO ${f1(C.minDO)} mg/L`, true));
+        `24:00 模擬結束｜${endSummary(sim)}`, true));
     }
     return out;
   }
+}
+
+/** 單日結束摘要：同時比較「24 小時全開」與「固定定時」（全部由模擬數值產生） */
+export function endSummary(sim: Simulation): string {
+  const sv = sim.savings();
+  const vb = sim.versusFixed();
+  const a = sim.runs.A, c = sim.runs.C;
+  const sign = vb.costDiff >= 0 ? '+' : '−';
+  let text =
+    `比 24 小時全開省下電費 ${(sv.cost * 100).toFixed(1)}%（${Math.round(a.cost - c.cost)} 元、${(a.co2 - c.co2).toFixed(1)} kgCO₂e）` +
+    `｜比固定定時：電費 ${sign}${Math.abs(vb.costDiff * 100).toFixed(1)}%，缺氧風險 ${vb.riskB} → ${vb.riskC} 分鐘`;
+  if (sim.takeoverMin > 0) text += `｜硬體接管額外電費 ${Math.round(sim.takeoverExtraCost)} 元`;
+  return text;
 }

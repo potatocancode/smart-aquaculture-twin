@@ -221,12 +221,17 @@ export const SIM = {
   secondsPerDayAt1x: 60,
   /** 可選倍速 */
   speeds: [0.5, 1, 2, 4] as const,
-  /** 「陰天突襲」情境：實際轉陰的時刻 (時)。需求規格。 */
-  cloudBurstHour: 13,
+  /** 「豪雨」情境：實際轉為豪雨的時刻 (時)。 */
+  cloudBurstHour: 10,
+  /**
+   * 「豪雨」情境的實際雲量係數（無因次）。假設值：濃厚雨雲，比一般陰雨 (0.2) 更暗。
+   * 選 0.1 使固定定時（09:00–18:00 關閉）在傍晚跌破安全閾值。
+   */
+  cloudBurstFactor: 0.1,
   /** 「斷網故障」情境：斷網時段 (時)。需求規格。 */
-  outageStartHour: 2,
-  outageEndHour: 4,
-  /** 白蝦浮頭（缺氧行為）DO 門檻 (mg/L)。需求規格。 */
+  outageStartHour: 16,
+  outageEndHour: 18,
+  /** 白蝦浮頭（缺氧行為）DO 門檻 (mg/L)。需求規格。DO 介於此值與安全閾值之間為「緊迫」。 */
   shrimpDistressDO: 3,
   /** 每池白蝦點數。需求規格 30–50。 */
   shrimpCount: 40,

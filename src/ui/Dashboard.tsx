@@ -14,36 +14,48 @@ export function Dashboard() {
   const s = useStore();
   const sim = s.sim;
   const sv = sim.savings();
+  const vb = sim.versusFixed();
+  const pricier = vb.costDiff > 0;
   const best = (key: (typeof ROWS)[number]['key']) => {
     const vals = STRATEGY_IDS.map((id) => sim.runs[id][key]);
     return key === 'minDO' ? Math.max(...vals) : Math.min(...vals);
   };
+  const max = Math.max(1, sim.runs.A.cost, sim.runs.B.cost, sim.runs.C.cost);
   return (
     <aside className="dash">
       <div className="saving">
-        <div className="saving-top">
-          <div className="saving-value">
-            <AnimatedNumber value={sv.cost * 100} digits={1} /><span>%</span>
+        <div className="compare">
+          <div className="cmp cmp-a">
+            <div className="cmp-label">比 24 小時全開<br />省下電費</div>
+            <div className="cmp-value"><AnimatedNumber value={sv.cost * 100} digits={1} /><span>%</span></div>
           </div>
-          <div className="saving-label">智慧排程比傳統全開<br />省下的電費</div>
+          <div className="cmp cmp-b">
+            <div className="cmp-label">比固定定時<br />電費</div>
+            <div className={`cmp-value ${pricier ? 'up' : 'down'}`}>
+              {pricier ? '+' : '−'}<AnimatedNumber value={Math.abs(vb.costDiff * 100)} digits={1} /><span>%</span>
+            </div>
+            <div className="cmp-risk">
+              缺氧風險 <b className={vb.riskB > 0 ? 'bad' : ''}><AnimatedNumber value={vb.riskB} /></b>
+              <span className="arrow">→</span>
+              <b className={vb.riskC > 0 ? 'bad' : 'good'}><AnimatedNumber value={vb.riskC} /></b> 分鐘
+            </div>
+          </div>
         </div>
         <div className="cost-bars" aria-label="三種策略累計電費比較">
-          {STRATEGY_IDS.map((id) => {
-            const max = Math.max(1, sim.runs.A.cost, sim.runs.B.cost, sim.runs.C.cost);
-            return (
-              <div key={id} className={`cost-bar bar-${id}`}>
-                <span className="cost-name">{STRATEGY_LABEL[id]}</span>
-                <span className="cost-track"><span style={{ width: `${(sim.runs[id].cost / max) * 100}%` }} /></span>
-                <span className="cost-num"><AnimatedNumber value={sim.runs[id].cost} digits={0} /> 元</span>
-              </div>
-            );
-          })}
+          {STRATEGY_IDS.map((id) => (
+            <div key={id} className={`cost-bar bar-${id}`}>
+              <span className="cost-name">{STRATEGY_LABEL[id]}</span>
+              <span className="cost-track"><span style={{ width: `${(sim.runs[id].cost / max) * 100}%` }} /></span>
+              <span className="cost-num"><AnimatedNumber value={sim.runs[id].cost} digits={0} /> 元</span>
+            </div>
+          ))}
         </div>
-        <div className="saving-sub">
-          <span>用電 <b>−<AnimatedNumber value={sv.kWh * 100} digits={1} />%</b></span>
-          <span>碳排 <b>−<AnimatedNumber value={sv.co2 * 100} digits={1} />%</b></span>
-          <span>省下 <b><AnimatedNumber value={sim.runs.A.cost - sim.runs.C.cost} digits={0} /></b> 元</span>
-        </div>
+        {sim.takeoverMin > 0 && (
+          <div className="takeover-cost">
+            本次接管額外電費 <b><AnimatedNumber value={sim.takeoverExtraCost} digits={0} /></b> 元
+            <small>（接管 {sim.takeoverMin} 分鐘，對照斷網前的排程）</small>
+          </div>
+        )}
       </div>
       <table className="metrics">
         <thead>
@@ -78,7 +90,7 @@ export function Dashboard() {
         <div className="solver">
           <span>MPC 求解</span>
           <b>{sim.smart.plan.solveMs.toFixed(1)} ms</b>
-          <span>視窗 6 h・每 15 分重規劃</span>
+          <span>視窗 6 h，每 15 分重規劃</span>
         </div>
       )}
     </aside>

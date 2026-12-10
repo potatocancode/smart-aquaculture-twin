@@ -120,13 +120,34 @@ export function solveMpc(pr: MpcProblem): MpcResult {
 
   const nextD = new Float64Array(nN * G);
   const pen = new Float64Array(nN * G);
+  const dt = 1 / 60;
   for (let k = K - 1; k >= 0; k--) {
     // 預先計算：每個網格點 × 每種台數 的時段轉移（與上一時段台數、鎖定無關）
+    // 加速：台數固定時 Euler 遞推是 DO 的仿射函數 d_j = α_j·d0 + β_j（α_j > 0，對 d0 單調）。
+    // 若 d0 ≥ d0* = max_j (target − β_j)/α_j，整個時段都不低於目標 → 罰項為 0、末端 = α·d0 + β，O(1)。
+    // 只有低於 d0* 的網格點才逐分鐘模擬（含 DO ≥ 0 截斷），結果與逐分鐘模擬完全相同。
     for (let a = 0; a < nN; a++) {
+      const kTot = pr.kNat + a * pr.kAer;
+      const decay = 1 - kTot * dt;
+      let alpha = 1, beta = 0, d0star = -Infinity;
+      const base = k * pr.slotMin;
+      for (let j = 0; j < pr.slotMin; j++) {
+        const m = base + j;
+        alpha *= decay;
+        beta = beta * decay + dt * (pr.P[m] - pr.R[m] + kTot * pr.sat[m]);
+        const need = (pr.target - beta) / alpha;
+        if (need > d0star) d0star = need;
+      }
       for (let i = 0; i < G; i++) {
-        const r = simulateSlot(pr, k, a, i * gridStep);
-        nextD[a * G + i] = r.d;
-        pen[a * G + i] = r.viol * PENALTY;
+        const d0 = i * gridStep;
+        if (d0 >= d0star) {
+          nextD[a * G + i] = alpha * d0 + beta;
+          pen[a * G + i] = 0;
+        } else {
+          const r = simulateSlot(pr, k, a, d0);
+          nextD[a * G + i] = r.d;
+          pen[a * G + i] = r.viol * PENALTY;
+        }
       }
     }
     const Vk = new Float64Array(stateSize);

@@ -7,10 +7,10 @@ import { tierAt } from '../sim/tariff';
 import { SimCharts } from './charts/SimCharts';
 import { Controls } from './Controls';
 import { Dashboard } from './Dashboard';
-import { EventLog, Toasts } from './EventLog';
+import { EventLog } from './EventLog';
 import { ParamPanel } from './ParamPanel';
 import { PondView } from './pond/PondView';
-import { EsgReport } from './pages/EsgReport';
+import { EsgReport, prefetchEsg } from './pages/EsgReport';
 import { ModelDocs } from './pages/ModelDocs';
 import { store, useStore } from './simStore';
 
@@ -95,8 +95,9 @@ function SimPage({ panel, setPanel }: { panel: boolean; setPanel: (f: (x: boolea
   return (
     <div className="sim-page">
       <div className="ponds">
-        <PondView id="A" subtitle="24 小時全開（現況）" />
-        <PondView id="C" subtitle="MPC 預測排程 + 安全層" />
+        <PondView side="left" />
+        <PondView side="right" />
+        <OutageBanner />
       </div>
       <SimCharts />
       <Dashboard />
@@ -106,7 +107,44 @@ function SimPage({ panel, setPanel }: { panel: boolean; setPanel: (f: (x: boolea
       </div>
       <button className="panel-toggle" onClick={() => setPanel((x) => !x)} title="P">⚙ 參數</button>
       <ParamPanel open={panel} onClose={() => setPanel(() => false)} />
-      <Toasts />
+    </div>
+  );
+}
+
+/** 斷網時橫跨兩個水池的紅色橫幅 */
+function OutageBanner() {
+  const s = useStore();
+  if (s.sim.smartMode !== 'failsafe') return null;
+  return (
+    <div className="outage-banner" role="alert">
+      ⚠ 網路中斷｜硬體自動接管｜水車強制全開
+      <small>已接管 {s.sim.takeoverMin} 分鐘・額外電費 {Math.round(s.sim.takeoverExtraCost)} 元</small>
+    </div>
+  );
+}
+
+const STAGE_W = 1920;
+const STAGE_H = 1080;
+
+/** 固定 1920×1080 的投影舞台：依視窗等比例縮放並置中，四周留黑邊 */
+function Stage({ children }: { children: React.ReactNode }) {
+  const [box, setBox] = useState({ k: 1, x: 0, y: 0 });
+  useEffect(() => {
+    const fit = () => {
+      const k = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+      store.stageScale = k;
+      setBox({ k, x: (window.innerWidth - STAGE_W * k) / 2, y: (window.innerHeight - STAGE_H * k) / 2 });
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      store.stageScale = 1;
+    };
+  }, []);
+  return (
+    <div className="stage-viewport">
+      <div className="stage" style={{ transform: `translate(${box.x}px, ${box.y}px) scale(${box.k})` }}>{children}</div>
     </div>
   );
 }
@@ -115,12 +153,14 @@ export function App() {
   const [tab, setTab] = useState<Tab>('sim');
   const [panel, setPanel] = useState(false);
   useHotkeys(tab, setPanel);
-  useEffect(() => store.start(), []);
+  useEffect(() => {
+    store.start();
+    prefetchEsg(); // 背景預先計算 ESG 月報
+  }, []);
   useEffect(() => {
     if (tab !== 'sim') store.setPlaying(false);
   }, [tab]);
-  return (
-    <div className="app">
+  const topbar = (
       <header className="topbar">
         <div className="brand">
           <div>
@@ -135,8 +175,21 @@ export function App() {
         </nav>
         {tab === 'sim' && <StatusBar />}
       </header>
+  );
+  if (tab === 'sim') {
+    return (
+      <Stage>
+        <div className="app">
+          {topbar}
+          <main><SimPage panel={panel} setPanel={setPanel} /></main>
+        </div>
+      </Stage>
+    );
+  }
+  return (
+    <div className="app app-flow">
+      {topbar}
       <main>
-        {tab === 'sim' && <SimPage panel={panel} setPanel={setPanel} />}
         {tab === 'esg' && <EsgReport />}
         {tab === 'docs' && <ModelDocs />}
       </main>

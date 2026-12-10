@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Simulation } from './engine';
-import { EventDetector, SimEvent } from './events';
+import { EventDetector, SimEvent, endSummary } from './events';
+import { SIM } from '../config';
 import { SCENARIOS, scenarioById } from './scenarios';
 import { defaultSettings } from './settings';
 
@@ -48,29 +49,62 @@ describe('節省百分比由模擬計算', () => {
   });
 });
 
-describe('陰天突襲：滾動修正', () => {
+describe('豪雨：預報失準', () => {
+  const { sim, events } = run('cloudBurst');
   it('轉陰後智慧排程的用電高於晴天', () => {
-    expect(run('cloudBurst').sim.runs.C.kWh).toBeGreaterThan(run('sunny').sim.runs.C.kWh);
+    expect(sim.runs.C.kWh).toBeGreaterThan(run('sunny').sim.runs.C.kWh);
   });
-  it('產生「實測日照低於預報」事件', () => {
-    expect(run('cloudBurst').events.some((e) => e.text.includes('實測日照'))).toBe(true);
+  it('固定定時跌破安全閾值，智慧排程維持在閾值以上', () => {
+    expect(sim.runs.B.minDO).toBeLessThan(sim.settings.threshold);
+    expect(sim.runs.B.belowMin).toBeGreaterThan(0);
+    expect(sim.runs.C.minDO).toBeGreaterThanOrEqual(sim.settings.threshold);
+    expect(sim.runs.C.belowMin).toBe(0);
+  });
+  it('產生「實測日照低於預報」與「固定定時跌破閾值（緊迫）」事件', () => {
+    expect(events.some((e) => e.text.includes('實測日照'))).toBe(true);
+    const warn = events.find((e) => e.text.includes('固定定時 DO 跌破'))!;
+    expect(warn.toast).toBe(true);
+    expect(warn.text).toContain('緊迫');
   });
 });
 
 describe('斷網故障：Fail-safe', () => {
   const { sim, modes, events } = run('outage');
-  it('02:00–04:00 硬體接管，水車全開', () => {
-    for (let m = 120; m < 240; m++) {
+  const a = SIM.outageStartHour * 60, b = SIM.outageEndHour * 60;
+  it('斷網時段設定為 16:00–18:00', () => {
+    expect([SIM.outageStartHour, SIM.outageEndHour]).toEqual([16, 18]);
+  });
+  it('接管期間硬體全開（n_on = N），結束後回到 MPC', () => {
+    for (let m = a; m < b; m++) {
       expect(modes[m]).toBe('failsafe');
       expect(sim.runs.C.nSeries[m]).toBe(sim.settings.aeratorCount);
     }
-    expect(modes[240]).toBe('mpc');
+    expect(modes[b]).toBe('mpc');
+    expect(sim.takeoverMin).toBe(b - a);
+  });
+  it('斷網情境的智慧排程電費高於晴天，且接管額外電費 > 0', () => {
+    expect(sim.runs.C.cost).toBeGreaterThan(run('sunny').sim.runs.C.cost);
+    expect(sim.takeoverExtraCost).toBeGreaterThan(0);
   });
   it('事件旁白含動態數值', () => {
     const e = events.find((x) => x.text.includes('網路中斷'))!;
-    expect(e.text.startsWith('02:00')).toBe(true);
+    expect(e.text.startsWith('16:00')).toBe(true);
     const back = events.find((x) => x.text.includes('網路恢復'))!;
     expect(back.text).toMatch(/DO \d+\.\d mg\/L/);
+    expect(back.text).toContain(`${Math.round(sim.takeoverExtraCost)} 元`);
+  });
+});
+
+describe('結束摘要同時比較全開與定時', () => {
+  it('包含兩種比較，數值由模擬計算', () => {
+    const { sim, events } = run('cloudBurst');
+    const last = events.at(-1)!.text;
+    expect(last).toContain('比 24 小時全開省下電費');
+    expect(last).toContain('比固定定時');
+    expect(last).toContain(`${sim.runs.B.belowMin} → ${sim.runs.C.belowMin} 分鐘`);
+    expect(last).toContain(endSummary(sim));
+    const vb = sim.versusFixed();
+    expect(vb.costDiff).toBeCloseTo((sim.runs.C.cost - sim.runs.B.cost) / sim.runs.B.cost, 10);
   });
 });
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { esgCache, useEsg } from '../esgCache';
 import { MONTHLY, Sky } from '../../config';
 import { STRATEGY_IDS, STRATEGY_LABEL, StrategyId } from '../../sim/engine';
 import { MonthlyInput, MonthlyResult, monthlySummary } from '../../sim/monthly';
@@ -10,33 +11,31 @@ const SKIES: Sky[] = ['sunny', 'cloudy', 'rainy'];
 const SKY_ICON: Record<Sky, string> = { sunny: '☀', cloudy: '⛅', rainy: '☂' };
 const SKY_DOT: Record<Sky, string> = { sunny: '#ffc94d', cloudy: '#9aa8ba', rainy: '#5b8cff' };
 
-export function EsgReport() {
-  const [mix, setMix] = useState<Record<Sky, number>>({ ...MONTHLY.skyMix });
-  const [result, setResult] = useState<MonthlyResult | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-  const workerRef = useRef<Worker | null>(null);
+const inputFor = (mix: Record<Sky, number>): MonthlyInput => ({ settings: { ...store.settings }, skyMix: mix, days: MONTHLY.days });
 
-  const run = () => {
-    workerRef.current?.terminate();
-    const w = new Worker(new URL('../../sim/monthly.worker.ts', import.meta.url), { type: 'module' });
-    workerRef.current = w;
-    setProgress(0);
-    w.onmessage = (e) => {
-      if (e.data.type === 'progress') setProgress(e.data.done / e.data.total);
-      else {
-        setResult(e.data.result);
-        setProgress(null);
-        w.terminate();
-      }
-    };
-    const input: MonthlyInput = { settings: { ...store.settings }, skyMix: mix, days: MONTHLY.days };
-    w.postMessage(input);
-  };
+/** 網頁載入時呼叫：在背景預先計算預設天氣比例的月報 */
+export function prefetchEsg() {
+  esgCache.request(inputFor({ ...MONTHLY.skyMix }));
+}
+
+export function EsgReport() {
+  const esg = useEsg();
+  const result = esg.result;
+  const progress = esg.progress;
+  const [mix, setMix] = useState<Record<Sky, number>>(() => ({ ...(esg.result?.skyMix ?? MONTHLY.skyMix) }));
+  const timer = useRef(0);
 
   useEffect(() => {
-    run();
-    return () => workerRef.current?.terminate();
+    if (!esg.result && esg.progress === null) esg.request(inputFor(mix));
+    return () => clearTimeout(timer.current);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const changeMix = (next: Record<Sky, number>) => {
+    setMix(next);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => esg.request(inputFor(next)), 350);
+  };
+  const run = () => esg.request(inputFor(mix));
 
   const total = SKIES.reduce((a, k) => a + mix[k], 0) || 1;
 
@@ -52,7 +51,7 @@ export function EsgReport() {
             <label key={k} className="mix">
               <span>{SKY_ICON[k]} {SKY_LABEL[k]} <b>{Math.round((mix[k] / total) * 100)}%</b></span>
               <input type="range" min={0} max={1} step={0.05} value={mix[k]}
-                onChange={(e) => setMix({ ...mix, [k]: Number(e.target.value) })}
+                onChange={(e) => changeMix({ ...mix, [k]: Number(e.target.value) })}
                 onPointerUp={(e) => e.currentTarget.blur()} />
             </label>
           ))}
@@ -62,7 +61,7 @@ export function EsgReport() {
         </div>
       </header>
       {progress !== null && <div className="progress"><div style={{ width: `${progress * 100}%` }} /></div>}
-      {result && <Report r={result} />}
+      {result ? <Report r={result} /> : <p className="esg-wait">正在背景模擬 30 天的資料…</p>}
     </div>
   );
 }

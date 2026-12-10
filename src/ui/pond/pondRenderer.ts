@@ -2,7 +2,8 @@
  * 養殖池俯視動畫（Canvas 2D）
  * - 池水顏色隨 DO 變化（高：藍綠；低：暗褐）
  * - 水車開啟時槳葉轉動 + 水花粒子
- * - 白蝦隨機游動；DO < 3 時往池邊聚集（浮頭）並變紅
+ * - 白蝦隨機游動；DO 介於 3 與安全閾值之間為「緊迫」（變黃、變慢、往水車聚集）；
+ *   DO < 3 時往池邊聚集（浮頭）並變紅
  * - 日夜色調、太陽 / 月亮、雲量
  */
 import { SIM } from '../../config';
@@ -22,10 +23,12 @@ export interface PondFrame {
   light: number;
   /** 是否強調（fail-safe）邊框 */
   alert: boolean;
+  /** 安全閾值 (mg/L)：低於此值白蝦進入緊迫狀態 */
+  threshold: number;
 }
 
 interface Shrimp {
-  x: number; y: number; vx: number; vy: number; phase: number; red: number;
+  x: number; y: number; vx: number; vy: number; phase: number; red: number; stress: number;
 }
 interface Particle {
   x: number; y: number; vx: number; vy: number; life: number; max: number; r: number;
@@ -38,12 +41,16 @@ const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const rgb = (c: RGB, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
 /** DO → 池水顏色 */
+/** 3–8 mg/L 每 1 mg/L 一個色相，讓相差約 1.5 mg/L 的池水一眼可分（例如 5.7 偏綠、7.2 偏藍） */
 const WATER_STOPS: [number, RGB][] = [
-  [1.5, [58, 42, 20]],   // 暗褐（缺氧）
-  [3.0, [78, 70, 32]],   // 泥黃綠
-  [4.5, [44, 92, 70]],   // 暗綠
-  [6.5, [22, 118, 112]], // 藍綠
-  [9.0, [18, 140, 150]], // 亮藍綠（過飽和）
+  [1.5, [52, 34, 16]],    // 暗褐（缺氧）
+  [3.0, [98, 74, 28]],    // 泥褐
+  [4.0, [112, 106, 36]],  // 橄欖黃
+  [5.0, [64, 122, 52]],   // 草綠
+  [6.0, [28, 128, 94]],   // 綠松
+  [7.0, [22, 116, 138]],  // 青藍
+  [8.0, [28, 98, 150]],   // 藍
+  [10.0, [36, 82, 150]],  // 深藍（過飽和）
 ];
 function waterColor(dO: number): RGB {
   if (dO <= WATER_STOPS[0][0]) return WATER_STOPS[0][1];
@@ -83,7 +90,7 @@ export class PondRenderer {
       this.shrimp = Array.from({ length: SIM.shrimpCount }, () => ({
         x: 0.2 + Math.random() * 0.6, y: 0.2 + Math.random() * 0.6,
         vx: (Math.random() - 0.5) * 0.05, vy: (Math.random() - 0.5) * 0.05,
-        phase: Math.random() * 6.28, red: 0,
+        phase: Math.random() * 6.28, red: 0, stress: 0,
       }));
     }
   }
@@ -96,15 +103,16 @@ export class PondRenderer {
 
   /** 水車位置（池內正規化座標 0–1）與朝向：沿池周繞流配置 */
   private aeratorPose(i: number) {
+    // 左上角留給水池標題，第一台水車放在上緣偏右
     const base = [
-      { x: 0.2, y: 0.16, ang: 0 },
-      { x: 0.84, y: 0.22, ang: Math.PI / 2 },
-      { x: 0.8, y: 0.84, ang: Math.PI },
-      { x: 0.16, y: 0.78, ang: -Math.PI / 2 },
-      { x: 0.5, y: 0.14, ang: 0 },
-      { x: 0.88, y: 0.5, ang: Math.PI / 2 },
-      { x: 0.5, y: 0.86, ang: Math.PI },
-      { x: 0.12, y: 0.5, ang: -Math.PI / 2 },
+      { x: 0.58, y: 0.15, ang: 0 },
+      { x: 0.86, y: 0.32, ang: Math.PI / 2 },
+      { x: 0.78, y: 0.85, ang: Math.PI },
+      { x: 0.15, y: 0.7, ang: -Math.PI / 2 },
+      { x: 0.86, y: 0.62, ang: Math.PI / 2 },
+      { x: 0.45, y: 0.85, ang: Math.PI },
+      { x: 0.15, y: 0.45, ang: -Math.PI / 2 },
+      { x: 0.5, y: 0.5, ang: Math.PI / 4 },
     ];
     return base[i % base.length];
   }
@@ -131,7 +139,7 @@ export class PondRenderer {
 
     // 池水
     const wc = waterColor(f.dO);
-    const shade = 0.42 + 0.58 * day;
+    const shade = 0.6 + 0.4 * day;
     const wcDay = lerpC([10, 18, 34], wc, shade);
     ctx.save();
     roundRect(ctx, pr.x, pr.y, pr.w, pr.h, pr.r);
@@ -159,7 +167,7 @@ export class PondRenderer {
     for (const s of this.shrimp) {
       const x = pr.x + s.x * pr.w, y = pr.y + s.y * pr.h;
       const ang = Math.atan2(s.vy * pr.h, s.vx * pr.w);
-      const col = lerpC([236, 232, 222], [255, 64, 64], s.red);
+      const col = lerpC(lerpC([236, 232, 222], [255, 206, 48], s.stress), [255, 64, 64], s.red);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(ang);
@@ -206,7 +214,7 @@ export class PondRenderer {
 
     // 夜間暗化
     if (day < 1) {
-      ctx.fillStyle = `rgba(6,10,30,${0.38 * (1 - day)})`;
+      ctx.fillStyle = `rgba(6,10,30,${0.26 * (1 - day)})`;
       ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
     }
     ctx.restore();
@@ -302,9 +310,12 @@ export class PondRenderer {
 
   private updateShrimp(f: PondFrame, dt: number) {
     const distress = f.dO < SIM.shrimpDistressDO;
+    const stressed = !distress && f.dO < f.threshold;
     const flow = f.nOn / Math.max(1, f.nTotal);
+    const k = Math.min(1, dt * 1.5);
     for (const s of this.shrimp) {
-      s.red += ((distress ? 1 : 0) - s.red) * Math.min(1, dt * 1.5);
+      s.red += ((distress ? 1 : 0) - s.red) * k;
+      s.stress += ((stressed || distress ? 1 : 0) - s.stress) * k;
       s.phase += dt;
       // 隨機遊走
       s.vx += (Math.random() - 0.5) * 0.25 * dt;
@@ -321,8 +332,19 @@ export class PondRenderer {
         if (toEdgeX) s.vx += (tx - s.x) * 0.6 * dt * s.red;
         else s.vy += (ty - s.y) * 0.6 * dt * s.red;
       }
+      if (s.stress > 0.3 && s.red < 0.3) {
+        // 緊迫：稍微往最近的水車（含氧較高的水流）聚集
+        let best = Infinity, tx = 0.5, ty = 0.5;
+        for (let i = 0; i < f.nTotal; i++) {
+          const p = this.aeratorPose(i);
+          const d = (p.x - s.x) ** 2 + (p.y - s.y) ** 2;
+          if (d < best) { best = d; tx = p.x; ty = p.y; }
+        }
+        s.vx += (tx - s.x) * 0.18 * dt * s.stress;
+        s.vy += (ty - s.y) * 0.18 * dt * s.stress;
+      }
       const sp = Math.hypot(s.vx, s.vy);
-      const maxSp = s.red > 0.5 ? 0.035 : 0.06;
+      const maxSp = s.red > 0.5 ? 0.035 : s.stress > 0.5 ? 0.03 : 0.06;
       if (sp > maxSp) { s.vx *= maxSp / sp; s.vy *= maxSp / sp; }
       s.x += s.vx * dt;
       s.y += s.vy * dt;

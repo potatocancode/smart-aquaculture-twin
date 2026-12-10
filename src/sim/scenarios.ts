@@ -21,6 +21,7 @@ export interface Scenario {
 }
 
 const cf = LIGHT.cloudFactor;
+const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
 const constant = (sky: Sky) => () => cf[sky];
 
 export const SCENARIOS: Scenario[] = [
@@ -32,21 +33,25 @@ export const SCENARIOS: Scenario[] = [
       buildWeather(mulberry32(seed), 1, constant('sunny'), constant('sunny'), ['sunny'], ['sunny']),
   },
   {
-    id: 'cloudBurst', key: '2', name: '陰天突襲',
-    description: `預報晴天，實際 ${SIM.cloudBurstHour}:00 後轉陰雨。智慧排程透過滾動修正發現 DO 走低，提前在較便宜時段加開水車存氧。`,
+    id: 'cloudBurst', key: '2', name: '豪雨',
+    description:
+      `預報晴天，實際 ${hh(SIM.cloudBurstHour)} 轉為豪雨。滾動規劃在下一次更新時偵測到 DO 預測下修，提前開啟水車；` +
+      '預報失準時由安全層兜底，智慧排程以較高電費換取零缺氧風險。固定定時沒有預測能力，因此跌破閾值。',
     outages: [], free: false,
     weather: (_s, seed = SIM.seed) => {
       const t0 = SIM.cloudBurstHour * 60;
       const actual = (m: number) => {
         const x = Math.min(1, Math.max(0, (m - t0) / 30)); // 30 分鐘內由晴轉陰
-        return cf.sunny + (cf.rainy - cf.sunny) * x;
+        return cf.sunny + (SIM.cloudBurstFactor - cf.sunny) * x;
       };
       return buildWeather(mulberry32(seed), 1, actual, constant('sunny'), ['rainy'], ['sunny']);
     },
   },
   {
     id: 'outage', key: '3', name: '斷網故障',
-    description: `晴天，但 0${SIM.outageStartHour}:00–0${SIM.outageEndHour}:00 斷網，觸發 Fail-safe：硬體自動接管、水車強制全開。`,
+    description:
+      `晴天，但 ${hh(SIM.outageStartHour)}–${hh(SIM.outageEndHour)}（尖峰電價、智慧排程原本關閉水車的時段）斷網，` +
+      '觸發 Fail-safe：硬體自動接管、水車強制全開，可看到接管的額外電費。',
     outages: [[SIM.outageStartHour * 60, SIM.outageEndHour * 60]], free: false,
     weather: (_s, seed = SIM.seed) =>
       buildWeather(mulberry32(seed), 1, constant('sunny'), constant('sunny'), ['sunny'], ['sunny']),

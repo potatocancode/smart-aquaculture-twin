@@ -14,6 +14,8 @@ export interface MonthlyInput {
   seed?: number;
   /** 預報命中率（其餘天數預報與實際不同）。假設值 0.8。 */
   forecastHit?: number;
+  /** MPC DO 網格間距（月報放寬以加速；誤差由安全裕度吸收） */
+  gridStep?: number;
 }
 
 export interface Totals {
@@ -69,7 +71,7 @@ export function runMonthly(input: MonthlyInput, onProgress?: (done: number, tota
     (m) => cf[fcSky[Math.floor(m / 1440)]],
     daySky, fcSky,
   );
-  const sim = new Simulation({ weather, settings: input.settings, days, gridStep: 0.1 });
+  const sim = new Simulation({ weather, settings: input.settings, days, gridStep: input.gridStep ?? 0.1 });
 
   const out: DayResult[] = [];
   const snap = () => Object.fromEntries(STRATEGY_IDS.map((id) => {
@@ -102,21 +104,33 @@ export function runMonthly(input: MonthlyInput, onProgress?: (done: number, tota
   return { days: out, totals, settings: input.settings, skyMix: input.skyMix };
 }
 
-/** 自動生成摘要文字（全部由計算結果產生） */
+/**
+ * 自動生成摘要文字（全部由計算結果產生）
+ * 主軸：智慧排程以接近定時的成本，消除定時模式的缺氧風險。
+ * 若實際結果不符合主軸（智慧排程也有缺氧風險、或成本明顯高於定時），句型會如實改寫。
+ */
 export function monthlySummary(r: MonthlyResult): string {
   const a = r.totals.A, b = r.totals.B, c = r.totals.C;
   const n = r.days.length;
-  const pct = (x: number, y: number) => ((x - y) / x * 100).toFixed(1);
+  const pct = (x: number, y: number) => Math.abs(((x - y) / x) * 100).toFixed(1);
   const cnt = (s: Sky) => r.days.filter((d) => d.sky === s).length;
   const miss = r.days.filter((d) => d.sky !== d.forecastSky).length;
-  return (
-    `本月（${n} 天；晴 ${cnt('sunny')} 天、多雲 ${cnt('cloudy')} 天、陰雨 ${cnt('rainy')} 天，其中 ${miss} 天預報失準）` +
-    `智慧排程相較全時段開啟，節省 ${Math.round(a.kWh - c.kWh).toLocaleString()} 度電（${pct(a.kWh, c.kWh)}%）、` +
-    `${Math.round(a.cost - c.cost).toLocaleString()} 元電費（${pct(a.cost, c.cost)}%），` +
-    `減少 ${Math.round(a.co2 - c.co2).toLocaleString()} kgCO₂e 碳排。` +
-    `相較固定定時，仍再節省 ${Math.round(b.cost - c.cost).toLocaleString()} 元（${pct(b.cost, c.cost)}%）。` +
-    (c.belowMin === 0
-      ? `整月智慧排程 DO 皆維持在安全閾值以上，最低 ${c.minDO.toFixed(2)} mg/L。`
-      : `智慧排程累計 ${c.belowMin} 分鐘低於安全閾值（最低 ${c.minDO.toFixed(2)} mg/L），建議提高安全裕度。`)
-  );
+  const head = `本月（${n} 天；晴 ${cnt('sunny')} 天、多雲 ${cnt('cloudy')} 天、陰雨 ${cnt('rainy')} 天，其中 ${miss} 天預報失準）`;
+  const diff = (c.cost - b.cost) / b.cost;
+  const costPhrase =
+    Math.abs(diff) <= 0.15
+      ? `以接近定時的成本（${Math.round(c.cost).toLocaleString()} 元，比定時${diff >= 0 ? '多' : '少'} ${pct(b.cost, c.cost)}%）`
+      : `以比定時${diff >= 0 ? '高' : '低'} ${pct(b.cost, c.cost)}% 的電費（${Math.round(c.cost).toLocaleString()} 元）`;
+  let core: string;
+  if (c.belowMin === 0 && b.belowMin > 0) {
+    core = `智慧排程${costPhrase}，消除了定時模式累計 ${b.belowMin.toLocaleString()} 分鐘的缺氧風險。`;
+  } else if (c.belowMin === 0) {
+    core = `三種策略皆無缺氧風險，智慧排程${costPhrase}。`;
+  } else {
+    core = `智慧排程${costPhrase}，缺氧風險 ${c.belowMin.toLocaleString()} 分鐘（定時 ${b.belowMin.toLocaleString()} 分鐘），建議提高安全裕度。`;
+  }
+  const vsA =
+    `相較 24 小時全開，則節省 ${Math.round(a.kWh - c.kWh).toLocaleString()} 度電、` +
+    `${Math.round(a.cost - c.cost).toLocaleString()} 元電費（${pct(a.cost, c.cost)}%），減少 ${Math.round(a.co2 - c.co2).toLocaleString()} kgCO₂e。`;
+  return `${head}${core}${vsA}整月智慧排程最低 DO ${c.minDO.toFixed(2)} mg/L。`;
 }

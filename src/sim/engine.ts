@@ -33,6 +33,9 @@ export interface StrategyRun {
   nSeries: Int8Array;
 }
 
+/** 智慧模式逐分鐘控制來源：0 = MPC、1 = 安全層、2 = 硬體接管 */
+export const MODE_CODE: Record<SmartMode, number> = { mpc: 0, safety: 1, failsafe: 2 };
+
 export interface SimOptions {
   weather: Weather;
   settings: Settings;
@@ -72,6 +75,12 @@ export class Simulation {
   /** 智慧模式每次規劃的歷史（給圖表畫計畫台數用） */
   lastPlanMinute = -1;
   gridStep: number;
+  /** 智慧模式逐分鐘控制來源（見 MODE_CODE） */
+  modeSeries: Int8Array;
+  /** 硬體接管期間，相對「斷網前最後一次計畫」多花的電費（元） */
+  takeoverExtraCost = 0;
+  /** 硬體接管累計分鐘 */
+  takeoverMin = 0;
 
   constructor(opts: SimOptions) {
     this.weather = opts.weather;
@@ -80,6 +89,7 @@ export class Simulation {
     this.outages = opts.outages ?? [];
     this.gridStep = opts.gridStep ?? MPC.gridStep;
     const do0 = opts.initialDO ?? POND.initialDO;
+    this.modeSeries = new Int8Array(this.totalMin);
     this.runs = { A: newRun('A', this.totalMin, do0), B: newRun('B', this.totalMin, do0), C: newRun('C', this.totalMin, do0) };
     this.setSettings(opts.settings);
   }
@@ -164,6 +174,13 @@ export class Simulation {
     });
     if (smart.replanned) this.lastPlanMinute = m;
     runs.C.n = smart.n;
+    this.modeSeries[m] = MODE_CODE[smart.mode];
+    if (smart.mode === 'failsafe') {
+      // 控制器斷線時沿用的計畫 = 斷網前最後一次規劃的結果
+      const planned = this.smart.plan ? Math.min(this.smart.plannedN(m), N) : 0;
+      this.takeoverExtraCost += energyKWh(smart.n - planned, s.aeratorKW, SIM.dtMin) * rate;
+      this.takeoverMin += SIM.dtMin;
+    }
 
     for (const id of STRATEGY_IDS) {
       const r = runs[id];
@@ -186,6 +203,15 @@ export class Simulation {
     const a = this.runs.A, c = this.runs.C;
     const pct = (x: number, y: number) => (x > 0 ? (x - y) / x : 0);
     return { cost: pct(a.cost, c.cost), kWh: pct(a.kWh, c.kWh), co2: pct(a.co2, c.co2) };
+  }
+
+  /**
+   * 智慧模式相對固定定時的比較
+   * costDiff：(C − B) / B，正值表示智慧排程較貴；riskB / riskC：低於閾值的累計分鐘
+   */
+  versusFixed(): { costDiff: number; riskB: number; riskC: number } {
+    const b = this.runs.B, c = this.runs.C;
+    return { costDiff: b.cost > 0 ? (c.cost - b.cost) / b.cost : 0, riskB: b.belowMin, riskC: c.belowMin };
   }
 
   get smartMode(): SmartMode {

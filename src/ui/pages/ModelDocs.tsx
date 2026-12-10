@@ -73,6 +73,14 @@ export function ModelDocs() {
             <Tex>{String.raw`K_{aer} = \frac{P_{aer}\cdot SAE}{V\cdot DO_{sat,20}} = \frac{${AERATOR.powerKW}\times${AERATOR.sae}\times10^{3}}{${pondVolume()}\times${doSat(20, 0).toFixed(2)}} = ${kAer.toFixed(4)}\ \text{h}^{-1}`}</Tex>
           </div>
         </div>
+        <h4>脫氣：為什麼白天全開反而讓 DO 較低</h4>
+        <p>
+          增氧項 <T c="n\,K_{aer}(DO_{sat}-DO)" /> 的方向取決於 DO 與飽和值的大小。晴天下午藻類光合作用使 DO 過飽和
+          （<T c="DO > DO_{sat}" />，例如 10 mg/L 對 {doSat(POND.meanTempC + POND.tempAmplitudeC, POND.salinity).toFixed(1)} mg/L），
+          此項變成<strong>負值</strong>：水車攪動水面，把多餘的氧氣打回空氣中（脫氣）。
+          因此 24 小時全開的池子下午 DO 反而比關閉水車的智慧排程低，既耗電又損失了「免費」的光合作用氧氣；
+          這些氧原本可以撐過傍晚，延後夜間需要開機的時間。
+        </p>
       </section>
 
       <section>
@@ -151,7 +159,7 @@ export function ModelDocs() {
         <h3>6. 基準策略與 KPI</h3>
         <ul>
           <li>A 傳統：24 小時 N 台全開。</li>
-          <li>B 固定定時：{CONTROL.fixedOnHour}:00–0{CONTROL.fixedOffHour}:00 全開。</li>
+          <li>B 固定定時：{CONTROL.fixedOnHour}:00–{String(CONTROL.fixedOffHour).padStart(2, "0")}:00 全開，沒有預測能力。</li>
           <li>C 智慧：MPC + 安全層。</li>
         </ul>
         <Tex>{String.raw`\text{電費} = \sum_t n_t\,P_{aer}\,\Delta t\,c_t,\qquad \text{碳排} = EF\sum_t n_t\,P_{aer}\,\Delta t,\qquad \text{節省率} = \frac{\text{電費}_A - \text{電費}_C}{\text{電費}_A}`}</Tex>

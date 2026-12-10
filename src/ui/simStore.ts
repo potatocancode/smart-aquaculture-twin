@@ -6,7 +6,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { SIM } from '../config';
-import { Simulation } from '../sim/engine';
+import { Simulation, StrategyId } from '../sim/engine';
 import { EventDetector, SimEvent } from '../sim/events';
 import { ScenarioId, scenarioById } from '../sim/scenarios';
 import { Settings, defaultSettings } from '../sim/settings';
@@ -31,6 +31,10 @@ export class SimStore {
   version = 0;
   /** 是否顯示快捷鍵提示 */
   hint = true;
+  /** 左側水池顯示的策略（豪雨情境預設固定定時，其他預設傳統全開） */
+  leftPond: Exclude<StrategyId, 'C'> = 'A';
+  /** 投影舞台目前的縮放比例（給圖表換算滑鼠座標） */
+  stageScale = 1;
   /** 每次重設時遞增，讓圖表等元件知道要清空 */
   epoch = 0;
 
@@ -68,6 +72,7 @@ export class SimStore {
 
   setScenario(id: ScenarioId) {
     this.scenarioId = id;
+    this.leftPond = id === 'cloudBurst' ? 'B' : 'A';
     this.reset();
   }
 
@@ -97,6 +102,11 @@ export class SimStore {
   resetSettings() {
     this.settings = defaultSettings();
     this.reset();
+  }
+
+  setLeftPond(id: Exclude<StrategyId, 'C'>) {
+    this.leftPond = id;
+    this.markDirty();
   }
 
   toggleHint() {

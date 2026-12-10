@@ -155,14 +155,16 @@ main { flex: 1; min-height: 0; position: relative; }
 .cmp-value { font-family: var(--num); font-size: 70px; font-weight: 700; color: var(--C); line-height: 1; margin-top: 4px; }
 .cmp-value span { font-size: 34px; margin-left: 2px; }
 .cmp-value.up { color: var(--warn); }
+.cmp-word { font-size: 20px; font-weight: 800; margin-left: 4px; color: var(--C); }
+.cmp-word.up { color: var(--warn); }
 .cmp-risk { font-size: 15px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
 .cmp-risk b { font-family: var(--num); font-size: 24px; color: var(--text); }
 .cmp-risk b.bad { color: var(--alarm); }
 .cmp-risk b.good { color: var(--C); }
 .cmp-risk .arrow { margin: 0 6px; }
-.takeover-cost { margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: rgba(255, 90, 110, 0.16); border-left: 4px solid var(--alarm); font-size: 16px; }
+.takeover-cost { margin-top: 8px; padding: 4px 12px; border-radius: 6px; background: rgba(255, 90, 110, 0.16); border-left: 4px solid var(--alarm); font-size: 16px; }
 .takeover-cost b { font-family: var(--num); font-size: 26px; color: #ffc2ca; }
-.takeover-cost small { display: block; color: var(--muted); font-size: 13px; }
+.takeover-cost small { color: var(--muted); font-size: 13px; margin-left: 6px; }
 .cost-bars { display: flex; flex-direction: column; gap: 7px; margin: 14px 0 10px; }
 .cost-bar { display: grid; grid-template-columns: 76px 1fr 92px; align-items: center; gap: 10px; font-size: 15px; }
 .cost-name { color: var(--muted); }
@@ -175,7 +177,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .saving-sub { display: flex; gap: 18px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--edge); padding-top: 10px; }
 .saving-sub b { font-family: var(--num); color: var(--text); font-size: 22px; font-weight: 600; }
 .metrics { width: 100%; border-collapse: collapse; background: var(--silt); border-radius: var(--r); overflow: hidden; }
-.metrics th, .metrics td { padding: 9px 12px; text-align: right; }
+.metrics th, .metrics td { padding: 7px 12px; text-align: right; }
 .metrics tbody tr + tr th, .metrics tbody tr + tr td { border-top: 1px solid var(--edge); }
 .metrics thead th { font-size: 15px; font-weight: 700; white-space: nowrap; padding-top: 12px; }
 .metrics thead th .dot { width: 10px; height: 10px; margin-right: 5px; }
@@ -188,7 +190,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .solver b { font-family: var(--num); font-size: 18px; color: var(--muted); }
 
 /* 底部 */
-.controls { background: var(--silt); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; }
+.controls { background: var(--silt); border-radius: var(--r); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .ctl-row { display: flex; align-items: center; gap: 10px; }
 .btn-play {
   background: var(--C); color: #032a20; border: 0; font-size: 20px; font-weight: 900;
@@ -211,18 +213,15 @@ main { flex: 1; min-height: 0; position: relative; }
 .timeline-fill { position: absolute; inset: 0 auto 0 0; background: var(--C); }
 .timeline-time { display: none; }
 .scenario { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
-.scenario select { background: var(--shoal); border: 0; border-radius: 6px; font-size: 19px; font-weight: 700; padding: 8px 12px; cursor: pointer; }
+.scenario select { background: var(--shoal); border: 0; border-radius: 6px; font-size: 19px; font-weight: 700; padding: 6px 12px; cursor: pointer; }
 .scenario select option { background: var(--silt); }
-.scenario-desc { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.scenario-desc { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.42; }
 .eventlog { background: var(--silt); border-radius: var(--r); padding: 12px 16px; display: flex; flex-direction: column; min-height: 0; }
 .eventlog h3 { margin: 0 0 8px; font-size: 17px; }
 .eventlog h3 small { color: var(--faint); font-weight: 400; font-family: var(--num); font-size: 16px; margin-left: 4px; }
-.eventlog ol {
-  list-style: none; margin: 0; padding: 10px 0 2px; overflow-y: auto; flex: 1; font-size: 17px; line-height: 1.45;
-  /* 捲動時頂端淡出，避免出現被切一半的文字 */
-  -webkit-mask-image: linear-gradient(transparent 0, #000 14px);
-  mask-image: linear-gradient(transparent 0, #000 14px);
-}
+.eventlog-body { flex: 1; min-height: 0; margin-top: 8px; display: flex; flex-direction: column; overflow: hidden; }
+/* 高度由 EventLog 對齊到整筆事件，頂端不會出現半行 */
+.eventlog ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: none; font-size: 17px; line-height: 1.45; scrollbar-width: none; }
 .ev { padding: 3px 10px; border-left: 4px solid var(--shoal); margin-bottom: 4px; }
 .ev-tariff { border-color: var(--off); }
 .ev-smart { border-color: var(--C); }
@@ -232,13 +231,16 @@ main { flex: 1; min-height: 0; position: relative; }
 .ev-empty { color: var(--muted); border-color: transparent; }
 
 /* 提示卡 */
-.toasts { position: absolute; top: 40px; right: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 30; width: 540px; pointer-events: none; }
+/* 提示卡排在事件日誌底部（同一則事件的放大版），日誌只顯示上方放得下的整行 */
+.toasts { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.toasts:empty { display: none; }
 .toast {
   pointer-events: auto; cursor: pointer;
   background: rgba(8, 23, 25, 0.95); border-left: 8px solid var(--C); border-radius: 6px;
-  padding: 10px 16px; font-size: 19px; line-height: 1.4;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
-  animation: toastIn 0.3s ease-out;
+  padding: 7px 14px; font-size: 18px; line-height: 1.4;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  /* 4 秒後自動淡出（與 simStore 的 TOAST_MS 對齊） */
+  animation: toastIn 0.3s ease-out, toastOut 0.6s ease-in 3.4s forwards;
   display: flex; flex-wrap: wrap; gap: 2px 14px;
 }
 .toast b { color: var(--C); }
@@ -247,7 +249,8 @@ main { flex: 1; min-height: 0; position: relative; }
 .toast-warn { border-left-color: var(--warn); } .toast-warn b { color: var(--warn); }
 .toast-ok { border-left-color: var(--ok); } .toast-ok b { color: var(--ok); }
 .toast-tariff { border-left-color: var(--off); } .toast-tariff b { color: var(--off); }
-@keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes toastOut { to { opacity: 0; } }
 
 /* 參數面板 */
 .panel-toggle {

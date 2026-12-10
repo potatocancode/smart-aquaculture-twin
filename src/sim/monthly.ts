@@ -43,27 +43,40 @@ export interface MonthlyResult {
 
 const SKIES: Sky[] = ['sunny', 'cloudy', 'rainy'];
 
-function pickSky(rng: Rng, mix: Record<Sky, number>): Sky {
-  const total = SKIES.reduce((a, k) => a + mix[k], 0) || 1;
-  let r = rng() * total;
-  for (const k of SKIES) {
-    r -= mix[k];
-    if (r <= 0) return k;
+/**
+ * 依滑桿比例分配天數：各天氣先四捨五入，再把差額補給（或扣自）小數部分最大（最小）的天氣，
+ * 使總和恰為 days。例：50/30/20、30 天 → 15/9/6。
+ */
+export function allocateSkyDays(mix: Record<Sky, number>, days: number): Record<Sky, number> {
+  const total = SKIES.reduce((a, k) => a + Math.max(0, mix[k]), 0);
+  const exact = SKIES.map((k) => (total > 0 ? (Math.max(0, mix[k]) / total) * days : k === 'sunny' ? days : 0));
+  const cnt = exact.map((x) => Math.round(x));
+  const diff = days - cnt.reduce((a, b) => a + b, 0); // 三項各誤差 ≤ 0.5，差額只會是 −1、0、+1
+  // 捨入誤差（實際 − 取整）最大者補一天；最小者扣一天
+  const err = exact.map((x, i) => x - cnt[i]);
+  const idx = [0, 1, 2].filter((i) => diff > 0 || cnt[i] > 0).sort((a, b) => (err[b] - err[a]) * diff);
+  if (diff !== 0) cnt[idx[0]] += diff;
+  return { sunny: cnt[0], cloudy: cnt[1], rainy: cnt[2] };
+}
+
+/** 依分配好的天數排出每天的天氣，再以固定種子打亂順序（Fisher–Yates） */
+export function skySequence(rng: Rng, mix: Record<Sky, number>, days: number): Sky[] {
+  const n = allocateSkyDays(mix, days);
+  const seq: Sky[] = SKIES.flatMap((k) => Array<Sky>(n[k]).fill(k));
+  for (let i = seq.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [seq[i], seq[j]] = [seq[j], seq[i]];
   }
-  return 'sunny';
+  return seq;
 }
 
 export function runMonthly(input: MonthlyInput, onProgress?: (done: number, total: number) => void): MonthlyResult {
   const days = input.days ?? MONTHLY.days;
   const rng = mulberry32(input.seed ?? SIM.seed);
   const hit = input.forecastHit ?? 0.8;
-  const daySky: Sky[] = [];
-  const fcSky: Sky[] = [];
-  for (let d = 0; d < days; d++) {
-    const s = pickSky(rng, input.skyMix);
-    daySky.push(s);
-    fcSky.push(rng() < hit ? s : SKIES.filter((x) => x !== s)[Math.floor(rng() * 2)]);
-  }
+  const daySky = skySequence(rng, input.skyMix, days);
+  // 預報：每天以命中率決定是否與實際相同，失準時隨機挑另一種天氣
+  const fcSky = daySky.map((s) => (rng() < hit ? s : SKIES.filter((x) => x !== s)[Math.floor(rng() * 2)]));
   const cf = LIGHT.cloudFactor;
   const weather = buildWeather(
     rng, days,
@@ -119,8 +132,8 @@ export function monthlySummary(r: MonthlyResult): string {
   const diff = (c.cost - b.cost) / b.cost;
   const costPhrase =
     Math.abs(diff) <= 0.15
-      ? `以接近定時的成本（${Math.round(c.cost).toLocaleString()} 元，比定時${diff >= 0 ? '多' : '少'} ${pct(b.cost, c.cost)}%）`
-      : `以比定時${diff >= 0 ? '高' : '低'} ${pct(b.cost, c.cost)}% 的電費（${Math.round(c.cost).toLocaleString()} 元）`;
+      ? `以接近定時的成本（${Math.round(c.cost).toLocaleString()} 元，比定時${diff > 0 ? '多花' : '省'} ${pct(b.cost, c.cost)}%）`
+      : `以比定時${diff > 0 ? '多花' : '省'} ${pct(b.cost, c.cost)}% 的電費（${Math.round(c.cost).toLocaleString()} 元）`;
   let core: string;
   if (c.belowMin === 0 && b.belowMin > 0) {
     core = `智慧排程${costPhrase}，消除了定時模式累計 ${b.belowMin.toLocaleString()} 分鐘的缺氧風險。`;

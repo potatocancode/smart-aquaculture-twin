@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 import { TARIFF_PERIODS, TIER_LABEL } from '../../config';
-import { Toasts } from '../EventLog';
 import { store } from '../simStore';
 import { COLORS, FONT, MONO } from '../theme';
 
@@ -85,10 +84,8 @@ function drawDegasNote(u: uPlot) {
   ctx.font = `500 ${Math.round(14 * dpr)}px ${FONT}`;
   const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16 * dpr;
   const h = 44 * dpr;
-  // 框放在指示線左側，且避開圖表右上角的提示卡（寬約 560 px）
-  const toastLeft = u.bbox.left + u.bbox.width - 560 * dpr;
-  let bx = Math.min(x - w - 16 * dpr, toastLeft - w - 8 * dpr);
-  bx = Math.max(u.bbox.left + 4 * dpr, bx);
+  // 框放在指示線左側
+  const bx = Math.max(u.bbox.left + 4 * dpr, x - w - 16 * dpr);
   const by = Math.min(yA + 14 * dpr, u.bbox.top + u.bbox.height - h - 4 * dpr);
   // 指引線：從框的右緣連到 A、C 之間
   ctx.beginPath();
@@ -279,7 +276,6 @@ export function SimCharts() {
         </div>
       </div>
       <div ref={mainRef} className="chart-main" />
-      <Toasts />
       <div className="chart-head sub">
         <h3>智慧排程水車台數</h3>
         <div className="legend">

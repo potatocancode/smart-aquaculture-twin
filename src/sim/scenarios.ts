@@ -35,8 +35,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'cloudBurst', key: '2', name: '豪雨',
     description:
-      `預報晴天，實際 ${hh(SIM.cloudBurstHour)} 轉為豪雨。滾動規劃在下一次更新時偵測到 DO 預測下修，提前開啟水車；` +
-      '預報失準時由安全層兜底，智慧排程以較高電費換取零缺氧風險。固定定時沒有預測能力，因此跌破閾值。',
+      `預報晴天，實際 ${hh(SIM.cloudBurstHour)} 轉豪雨；滾動規劃下修 DO 預測並提前開水車。` +
+      '預報失準時由安全層兜底，智慧排程以較高電費換取零缺氧風險；固定定時無預測能力而跌破閾值。',
     outages: [], free: false,
     weather: (_s, seed = SIM.seed) => {
       const t0 = SIM.cloudBurstHour * 60;

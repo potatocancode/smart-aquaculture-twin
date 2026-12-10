@@ -15,7 +15,8 @@ export interface Toast extends SimEvent {
   born: number;
 }
 
-const TOAST_MS = 5000;
+/** 提示卡顯示 4 秒後淡出（淡出動畫在 CSS，與此時間對齊） */
+const TOAST_MS = 4000;
 const MAX_TOASTS = 2;
 const EMIT_MS = 100;
 

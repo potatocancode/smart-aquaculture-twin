@@ -30,9 +30,9 @@ export function Dashboard() {
             <div className="cmp-value"><AnimatedNumber value={sv.cost * 100} digits={1} /><span>%</span></div>
           </div>
           <div className="cmp cmp-b">
-            <div className="cmp-label">比固定定時<br />電費</div>
+            <div className="cmp-label">比固定定時<br />電費<b className={`cmp-word ${pricier ? 'up' : 'down'}`}>{pricier ? '多花' : '省'}</b></div>
             <div className={`cmp-value ${pricier ? 'up' : 'down'}`}>
-              {pricier ? '+' : '−'}<AnimatedNumber value={Math.abs(vb.costDiff * 100)} digits={1} /><span>%</span>
+              <AnimatedNumber value={Math.abs(vb.costDiff * 100)} digits={1} /><span>%</span>
             </div>
             <div className="cmp-risk">
               缺氧風險 <b className={vb.riskB > 0 ? 'bad' : ''}><AnimatedNumber value={vb.riskB} /></b>
@@ -52,8 +52,8 @@ export function Dashboard() {
         </div>
         {sim.takeoverMin > 0 && (
           <div className="takeover-cost">
-            本次接管額外電費 <b><AnimatedNumber value={sim.takeoverExtraCost} digits={0} /></b> 元
-            <small>（接管 {sim.takeoverMin} 分鐘，對照斷網前的排程）</small>
+            本次接管額外電費 <b>{sim.takeoverExtraYuan}</b> 元
+            <small>（接管 {sim.takeoverMin} 分鐘）</small>
           </div>
         )}
       </div>

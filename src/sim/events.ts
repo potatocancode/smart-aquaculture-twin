@@ -86,7 +86,7 @@ export class EventDetector {
     }
     if (info.smart.failsafeEnded) {
       out.push(this.ev(m, 'ok',
-        `${t} 網路恢復｜控制器以實測 DO ${f1(doC)} mg/L 重新規劃｜開啟 ${n} 台｜本次接管額外電費 ${Math.round(sim.takeoverExtraCost)} 元`, true));
+        `${t} 網路恢復｜控制器以實測 DO ${f1(doC)} mg/L 重新規劃｜開啟 ${n} 台｜本次接管額外電費 ${sim.takeoverExtraYuan} 元`, true));
     }
     // 安全層
     if (info.smart.safetyTriggered) {
@@ -170,10 +170,10 @@ export function endSummary(sim: Simulation): string {
   const sv = sim.savings();
   const vb = sim.versusFixed();
   const a = sim.runs.A, c = sim.runs.C;
-  const sign = vb.costDiff >= 0 ? '+' : '−';
+  const word = vb.costDiff > 0 ? '多花' : '省';
   let text =
     `比 24 小時全開省下電費 ${(sv.cost * 100).toFixed(1)}%（${Math.round(a.cost - c.cost)} 元、${(a.co2 - c.co2).toFixed(1)} kgCO₂e）` +
-    `｜比固定定時：電費 ${sign}${Math.abs(vb.costDiff * 100).toFixed(1)}%，缺氧風險 ${vb.riskB} → ${vb.riskC} 分鐘`;
-  if (sim.takeoverMin > 0) text += `｜硬體接管額外電費 ${Math.round(sim.takeoverExtraCost)} 元`;
+    `｜比固定定時：電費${word} ${Math.abs(vb.costDiff * 100).toFixed(1)}%，缺氧風險 ${vb.riskB} → ${vb.riskC} 分鐘`;
+  if (sim.takeoverMin > 0) text += `｜硬體接管額外電費 ${sim.takeoverExtraYuan} 元`;
   return text;
 }

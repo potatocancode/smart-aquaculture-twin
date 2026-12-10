@@ -118,7 +118,7 @@ function OutageBanner() {
   return (
     <div className="outage-banner" role="alert">
       ⚠ 網路中斷｜硬體自動接管｜水車強制全開
-      <small>已接管 {s.sim.takeoverMin} 分鐘・額外電費 {Math.round(s.sim.takeoverExtraCost)} 元</small>
+      <small>已接管 {s.sim.takeoverMin} 分鐘・額外電費 {s.sim.takeoverExtraYuan} 元</small>
     </div>
   );
 }

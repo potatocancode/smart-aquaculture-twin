@@ -79,6 +79,10 @@ export class Simulation {
   modeSeries: Int8Array;
   /** 硬體接管期間，相對「斷網前最後一次計畫」多花的電費（元） */
   takeoverExtraCost = 0;
+  /** 接管額外電費（元，四捨五入）：橫幅、儀表、事件日誌共用這一個數值 */
+  get takeoverExtraYuan(): number {
+    return Math.round(this.takeoverExtraCost);
+  }
   /** 硬體接管累計分鐘 */
   takeoverMin = 0;
 

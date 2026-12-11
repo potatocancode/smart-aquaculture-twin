@@ -26,20 +26,22 @@ const rows: [string, string, string, string][] = [
   ['溫度修正係數 θ', `${BIO.theta}`, '—', '假設值（文獻 1.024 修正增氧傳輸係數；套用於生物反應為簡化）'],
   ['自然復氧係數 K_nat', `${BIO.kNat}`, '1/h', '假設值'],
   ['雲量係數 晴/多雲/陰雨', `${LIGHT.cloudFactor.sunny} / ${LIGHT.cloudFactor.cloudy} / ${LIGHT.cloudFactor.rainy}`, '—', '需求規格'],
-  ['DO 安全閾值', CONTROL.threshold.toFixed(1), 'mg/L', `設計值，比文獻常引用的 3.5 保守（原文單位${V}）`],
+  ['DO 安全閾值', CONTROL.threshold.toFixed(1), 'mg/L', '本研究設計值'],
   ['MPC 安全裕度', `${CONTROL.margin}`, 'mg/L', '需求規格'],
   ['碳排權重 λ', `${CONTROL.lambda}`, '元/kgCO₂e', '影子碳價，參考碳費一般費率 300 元/公噸'],
   ['固定定時 開／關', `${CONTROL.fixedOnHour}:00／${String(CONTROL.fixedOffHour).padStart(2, '0')}:00`, '—', '需求規格'],
   ['重新規劃／預測視窗', `${MPC.replanMin} 分／${MPC.horizonH} 小時`, '—', '需求規格'],
   ['最少運轉／停機', `${MPC.minOnMin}／${MPC.minOffMin}`, '分', '需求規格'],
   ['安全層 強制全開／解除', `+${SAFETY.forceOnOffset}／+${SAFETY.releaseOffset}`, 'mg/L', '需求規格（閾值之上）'],
-  ['夏月電價 尖/半尖/離峰', `${TARIFF_RATES.summer.peak} / ${TARIFF_RATES.summer.semi} / ${TARIFF_RATES.summer.off}`, '元/kWh', `佔位值${V}`],
+  ['夏月平日電價 尖/半尖/離峰', `${TARIFF_RATES.summer.weekday.peak} / ${TARIFF_RATES.summer.weekday.semi} / ${TARIFF_RATES.summer.weekday.off}`, '元/kWh', '台電低壓電力三段式（農漁業適用），電價表頁72'],
+  ['週六半尖峰／週日全天', `${TARIFF_RATES.summer.saturday.semi}／${TARIFF_RATES.summer.sunday.off}`, '元/kWh', '同上（夏月）'],
+  ['非夏月平日 半尖/離峰', `${TARIFF_RATES.nonSummer.weekday.semi} / ${TARIFF_RATES.nonSummer.weekday.off}`, '元/kWh', '同上（無尖峰）'],
   ['電力排碳係數 EF', `${CARBON_FACTOR}`, 'kgCO₂e/kWh', '能源署 114 年度公告'],
 ];
 writeFileSync(resolve(__dirname, '../assets/params.json'), JSON.stringify({
   rows,
   aerator: { count: AERATOR.count, kW: AERATOR.powerKW, sae: AERATOR.sae, kAer, volume: pondVolume(), areaM2: POND.areaM2, depthM: POND.depthM },
   control: { threshold: CONTROL.threshold, margin: CONTROL.margin, lambda: CONTROL.lambda, replanMin: MPC.replanMin, horizonH: MPC.horizonH, minOn: MPC.minOnMin, minOff: MPC.minOffMin, forceOn: SAFETY.forceOnOffset, release: SAFETY.releaseOffset },
-  tariff: TARIFF_RATES.summer, carbonFactor: CARBON_FACTOR,
+  tariff: TARIFF_RATES.summer.weekday, carbonFactor: CARBON_FACTOR,
 }, null, 2));
 console.log(rows.length, 'rows; K_aer', kAer.toFixed(4));

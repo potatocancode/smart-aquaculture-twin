@@ -3,7 +3,6 @@ import { SCENARIOS } from '../sim/scenarios';
 import { fmtTime } from '../sim/events';
 import { SKY_LABEL, skyOf } from '../sim/weather';
 import { TIER_LABEL } from '../config';
-import { tierAt } from '../sim/tariff';
 import { SimCharts } from './charts/SimCharts';
 import { Controls } from './Controls';
 import { Dashboard } from './Dashboard';
@@ -65,14 +64,14 @@ function StatusBar() {
   const sim = s.sim;
   const m = Math.min(sim.minute, sim.totalMin);
   const cl = sim.cloudNow();
-  const tier = tierAt(m, s.settings.season, s.settings.tariffScheme);
+  const tier = sim.tierAt(m);
   const h = m / 60;
   const isDay = h >= 6 && h < 18;
   return (
     <div className="status">
       <div className="clock">{sim.done ? '24:00' : fmtTime(m)}</div>
       <div className={`stat tier-${tier}`}>
-        <span>電價</span><b>{TIER_LABEL[tier]}</b><small>{sim.rates[m % 1440].toFixed(2)} 元/度</small>
+        <span>電價</span><b>{TIER_LABEL[tier]}</b><small>{sim.rates[m].toFixed(2)} 元/度</small>
       </div>
       <div className="stat">
         <span>實際天氣</span><b>{isDay ? SKY_LABEL[skyOf(cl.actual)] : '夜間'}</b>

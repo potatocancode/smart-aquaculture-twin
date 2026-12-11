@@ -109,9 +109,9 @@ export const LIGHT = {
 // ---------------------------------------------------------------------------
 export const CONTROL = {
   /**
-   * DO 安全閾值 (mg/L)。設計值：比文獻常引用的 3.5 mg/L（Boyd 1990，集約養蝦）更保守。
-   * 轉引來源：Poonkodi et al. (2016) J. Exp. Zool. India 19(1):195–200，原文寫作「3.5 ml/l」，
-   * 單位〔待查證〕：若確為 ml/L，約等於 5 mg/L。
+   * DO 安全閾值 (mg/L)。本研究設計值。
+   * 參考：Poonkodi et al. (2016) J. Exp. Zool. India 19(1):195–200 引用的建議值，
+   * 原文單位為 ml/L，與本研究閾值的關係〔待查證〕。
    */
   threshold: 4.0,
   /** MPC 預測 DO 的安全裕度 (mg/L)。需求規格。 */
@@ -167,9 +167,14 @@ export interface TariffPeriod {
 
 export const TIER_LABEL: Record<Tier, string> = { peak: '尖峰', semi: '半尖峰', off: '離峰' };
 
-// TODO: 組員需依台電最新費率表（含適用的用電類別）核對
-// 下列時段以「高壓三段式時間電價」2024 年調整後架構為參考（夏月尖峰 16:00–22:00），
-// 僅適用週一至週五；週六、週日及離峰日另有規定，本模擬一律視為平日。
+/** 星期別：週一至週五為平日；週日與離峰日（國定假日）全天離峰 */
+export type DayType = 'weekday' | 'saturday' | 'sunday';
+export const DAY_TYPE_LABEL: Record<DayType, string> = { weekday: '平日', saturday: '週六', sunday: '週日' };
+
+// 台電「農漁業適用低壓電力三段式時間電價」
+// 來源：台灣電力公司〈詳細電價表〉（114/11/17 經濟部經授能字第11400334600號函同意備查），
+//   附錄二 經濟部111年12月28日經能字第11120080290號函核定電價表，二、低壓電力電價，頁72。
+// 夏月 = 6/1–9/30；非夏月 = 其餘月份。下表為週一至週五（平日）時段。
 export const TARIFF_PERIODS: Record<TariffScheme, Record<Season, TariffPeriod[]>> = {
   new2024: {
     summer: [
@@ -204,11 +209,39 @@ export const TARIFF_PERIODS: Record<TariffScheme, Record<Season, TariffPeriod[]>
   },
 };
 
-// TODO: 組員需依台電最新費率表（含適用的用電類別）核對
-// 每度電費率 (元/kWh)。以下為「佔位值」，數量級參考高壓三段式流動電費，非正式費率。
-export const TARIFF_RATES: Record<Season, Record<Tier, number>> = {
-  summer: { peak: 9.39, semi: 5.85, off: 2.53 },
-  nonSummer: { peak: 9.39, semi: 5.47, off: 2.32 }, // 非夏月新制無尖峰，保留欄位供舊制使用
+// 週六時段（同上來源頁72）：夏月 09:00–24:00 半尖峰、其餘離峰；非夏月 06:00–11:00、14:00–24:00 半尖峰、其餘離峰。
+// 週日及離峰日：全天離峰。舊制只用於比較平日時段，週末沿用同一套規定。
+export const WEEKEND_PERIODS: Record<'saturday' | 'sunday', Record<Season, TariffPeriod[]>> = {
+  saturday: {
+    summer: [
+      { start: 0, end: 9, tier: 'off' },
+      { start: 9, end: 24, tier: 'semi' },
+    ],
+    nonSummer: [
+      { start: 0, end: 6, tier: 'off' },
+      { start: 6, end: 11, tier: 'semi' },
+      { start: 11, end: 14, tier: 'off' },
+      { start: 14, end: 24, tier: 'semi' },
+    ],
+  },
+  sunday: {
+    summer: [{ start: 0, end: 24, tier: 'off' }],
+    nonSummer: [{ start: 0, end: 24, tier: 'off' }],
+  },
+};
+
+// 每度流動電費 (元/kWh)，同上來源頁72。非夏月平日與週六無尖峰時段；peak 欄只在有尖峰時段時用到。
+export const TARIFF_RATES: Record<Season, Record<DayType, Record<Tier, number>>> = {
+  summer: {
+    weekday: { peak: 5.19, semi: 3.22, off: 1.44 },
+    saturday: { peak: 5.19, semi: 1.94, off: 1.44 },
+    sunday: { peak: 5.19, semi: 1.44, off: 1.44 },
+  },
+  nonSummer: {
+    weekday: { peak: 3.13, semi: 3.13, off: 1.37 },
+    saturday: { peak: 1.86, semi: 1.86, off: 1.37 },
+    sunday: { peak: 1.37, semi: 1.37, off: 1.37 },
+  },
 };
 
 // ---------------------------------------------------------------------------

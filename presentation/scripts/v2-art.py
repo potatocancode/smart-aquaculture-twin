@@ -17,7 +17,8 @@ A = ROOT / "assets"
 OUT = A / "v2"
 OUT.mkdir(exist_ok=True)
 
-INK, TEAL, AMBER, RED, MUTED, GRID = "#0B2A3C", "#0F7C74", "#C9771A", "#C8372D", "#5B6B75", "#E3E8EB"
+INK, TEAL, AMBER, RED, MUTED, GRID = "#0B2A3C", "#0F7C74", "#C9771A", "#C8372D", "#5B6B75", "#DDD5C6"
+BG = "#F4EDE2"  # 簡報內容頁的暖米白（取樣自 design-reference 的 Canva 範本）
 
 
 # ---------------------------------------------------------------- 筆電外框
@@ -82,6 +83,7 @@ def hm(m):
 
 
 fig, ax = plt.subplots(figsize=(12.3, 5.55), dpi=220)
+ax.set_facecolor(BG)
 ax.axvspan(*must, color=RED, alpha=0.10, lw=0)
 ax.axvspan(peak["start"], peak["end"], color=AMBER, alpha=0.14, lw=0)
 ax.text(sum(must) / 2, 10.45, "必須開", ha="center", va="top", fontsize=22, color=RED, fontweight="bold")
@@ -94,7 +96,7 @@ ax.text(19.0, thr - 0.22, f"安全閾值 {thr:.1f} mg/L", fontsize=16, color=RED
 ax.plot(t, do, color=TEAL, lw=3.6, solid_capstyle="round")
 for p, dy, va, dx, ha in [(mn, -0.5, "top", 0.0, "center"), (mx, 0.1, "bottom", -0.45, "right")]:
     x = p["minute"] / 60
-    ax.plot([x], [p["value"]], "o", ms=11, color=TEAL, mec="white", mew=2.5)
+    ax.plot([x], [p["value"]], "o", ms=11, color=TEAL, mec=BG, mew=2.5)
     ax.text(x + dx, p["value"] + dy, f"{p['value']:.1f} mg/L  {hm(p['minute'])}", ha=ha, va=va, fontsize=19, color=INK, fontweight="bold")
 
 ax.set_xlim(0, 24)
@@ -109,6 +111,6 @@ ax.grid(axis="y", color=GRID, lw=1)
 ax.set_axisbelow(True)
 ax.set_ylabel("溶氧 DO（mg/L）", color=MUTED, fontsize=16, labelpad=10)
 fig.tight_layout(pad=0.3)
-fig.savefig(OUT / "do-main.png", facecolor="white")
+fig.savefig(OUT / "do-main.png", facecolor=BG)
 json.dump({"mustOn": [round(must[0], 2), round(must[1], 2)]}, open(OUT / "do-main.json", "w"))
 print("must-on", hm(int(must[0] * 60)), hm(int(must[1] * 60)))

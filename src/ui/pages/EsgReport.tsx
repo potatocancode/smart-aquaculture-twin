@@ -106,7 +106,7 @@ function Report({ r }: { r: MonthlyResult }) {
       </div>
       <p className="esg-foot">
         假設：池面積 0.5 公頃、水深 1.5 m、水車 {r.settings.aeratorCount} 台 × {r.settings.aeratorKW} kW；
-        電價為佔位值（待依台電費率表核對）；排碳係數 {r.settings.carbonFactor} kgCO₂e/kWh（經濟部能源署 114 年度公告）；
+        電價為台電農漁業適用低壓電力三段式時間電價（第 1 天為週一，週末套用週六、週日電價）；排碳係數 {r.settings.carbonFactor} kgCO₂e/kWh（經濟部能源署 114 年度公告）；
         預報命中率 80%，其餘天數預報與實際天氣不同。
       </p>
     </>

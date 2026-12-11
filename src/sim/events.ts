@@ -4,7 +4,6 @@
 import { SIM, TIER_LABEL, Tier } from '../config';
 import { Simulation, StepInfo } from './engine';
 import { mpcTarget } from './settings';
-import { tierAt } from './tariff';
 
 export type EventKind = 'tariff' | 'smart' | 'warn' | 'danger' | 'ok' | 'info';
 
@@ -41,10 +40,9 @@ function breachMinutes(sim: Simulation, nHold: number): number | null {
 
 /** 預測視窗內是否會進入更貴的時段 */
 function pricierAhead(sim: Simulation, m: number): Tier | null {
-  const s = sim.settings;
-  const now = sim.rates[m % 1440];
+  const now = sim.rates[m];
   for (let j = 15; j <= 360; j += 15) {
-    if (sim.rates[(m + j) % 1440] > now + 1e-9) return tierAt(m + j, s.season, s.tariffScheme);
+    if (sim.rates[m + j] > now + 1e-9) return sim.tierAt(m + j);
   }
   return null;
 }
@@ -76,7 +74,7 @@ export class EventDetector {
       out.push(this.ev(m, 'info', `${t} 模擬開始｜${TIER_LABEL[info.tier]}電價｜初始 DO ${f1(doC)} mg/L｜智慧排程開啟 ${n} 台`, true));
     } else if (info.tier !== info.prevTier) {
       out.push(this.ev(m, 'tariff',
-        `${t} ${TIER_LABEL[info.tier]}電價開始（${sim.rates[m % 1440].toFixed(2)} 元/度）｜DO ${f1(doC)} mg/L｜智慧排程運轉 ${n} 台`,
+        `${t} ${TIER_LABEL[info.tier]}電價開始（${sim.rates[m].toFixed(2)} 元/度）｜DO ${f1(doC)} mg/L｜智慧排程運轉 ${n} 台`,
         info.tier === 'peak' || info.prevTier === 'peak'));
     }
 

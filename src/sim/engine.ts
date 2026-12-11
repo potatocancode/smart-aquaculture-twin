@@ -44,6 +44,8 @@ export interface SimOptions {
   initialDO?: number;
   /** MPC DO 網格間距（月報可放寬以加速） */
   gridStep?: number;
+  /** 第 0 天的星期（0 = 週一 … 6 = 週日），預設週一 */
+  startDow?: number;
 }
 
 export interface StepInfo {
@@ -66,6 +68,7 @@ export class Simulation {
   settings!: Settings;
   params!: PondParams;
   rates!: Float64Array;
+  startDow = 0;
   minute = 0;
   runs: Record<StrategyId, StrategyRun>;
   smart = new SmartController();
@@ -92,6 +95,7 @@ export class Simulation {
     this.totalMin = this.days * SIM.dayMin;
     this.outages = opts.outages ?? [];
     this.gridStep = opts.gridStep ?? MPC.gridStep;
+    this.startDow = opts.startDow ?? 0;
     const do0 = opts.initialDO ?? POND.initialDO;
     this.modeSeries = new Int8Array(this.totalMin);
     this.runs = { A: newRun('A', this.totalMin, do0), B: newRun('B', this.totalMin, do0), C: newRun('C', this.totalMin, do0) };
@@ -101,11 +105,17 @@ export class Simulation {
   setSettings(s: Settings) {
     this.settings = s;
     this.params = pondParamsFrom(s);
-    this.rates = rateTable(s.season, s.tariffScheme);
+    // 多留一天給 MPC 預測視窗跨到下一天
+    this.rates = rateTable(s.season, s.tariffScheme, this.startDow, this.totalMin + 1440);
   }
 
   get done() {
     return this.minute >= this.totalMin;
+  }
+
+  /** 該絕對分鐘的電價時段（含星期別） */
+  tierAt(m: number): Tier {
+    return tierAt(m, this.settings.season, this.settings.tariffScheme, this.startDow);
   }
 
   commLost(m = this.minute): boolean {
@@ -133,7 +143,7 @@ export class Simulation {
       P[j] = photosynthesis(this.params, env);
       R[j] = respiration(this.params, env);
       sat[j] = doSat(env.tempC, s.salinity);
-      price[j] = this.rates[m % 1440] + carbon;
+      price[j] = this.rates[m] + carbon;
     }
     return {
       do0, nPrev, lock, nMax: s.aeratorCount, slots, slotMin: MPC.slotMin,
@@ -165,9 +175,9 @@ export class Simulation {
     const s = this.settings;
     const N = s.aeratorCount;
     const env = this.envAt(m);
-    const rate = this.rates[m % 1440];
-    const prevTier = tierAt(m - 1, s.season, s.tariffScheme);
-    const tier = tierAt(m, s.season, s.tariffScheme);
+    const rate = this.rates[m];
+    const prevTier = this.tierAt(m - 1);
+    const tier = this.tierAt(m);
 
     const runs = this.runs;
     runs.A.n = traditional(N);

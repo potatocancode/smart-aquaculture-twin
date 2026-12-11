@@ -7,12 +7,16 @@
     "assets": "node capture.mjs && tsx formulas.ts && node qr.mjs",
     "deck": "node build-deck.js",
     "art:v2": "python style-charts.py && python v2-art.py && tsx formulas.ts --light",
-    "deck:v2": "node build-deck-v2.js"
+    "deck:v2": "node build-deck-v2.js",
+    "record": "node record.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.49.0",
     "pptxgenjs": "^3.12.0",
     "qrcode": "^1.5.4",
     "tsx": "^4.19.0"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.3.0"
   }
 }

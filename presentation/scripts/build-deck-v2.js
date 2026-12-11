@@ -22,7 +22,9 @@ const doMain = J('v2/do-main.json');
 
 // ---------- 色彩與字體 ----------
 const K = {
-  ink: '0B2A3C', teal: '0F7C74', amber: 'C9771A', red: 'C8372D', muted: '5B6B75', tint: 'EEF3F4', line: 'D5DEE1',
+  // 內容頁底色：暖米白 F4EDE2（取樣自 design-reference 的 Canva 範本）；tint／line 跟著改成暖色
+  ink: '0B2A3C', teal: '0F7C74', amber: 'C9771A', red: 'C8372D', muted: '5B6B75', bg: 'F4EDE2', tint: 'E9E0D0', line: 'D6CCBA',
+  tealTint: 'DCE6DC', amberTint: 'F3E2C8', redTint: 'F1D9D2',
   // 深色頁
   dText: 'E8F4F4', aqua: '4FE3D0', dAmber: 'F5B544', dRed: 'FF6B6B', dMuted: '9CC3C8',
 };
@@ -89,8 +91,8 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 
 const num = (color) => ({ x: 12.03, y: 7.0, w: 0.8, h: 0.34, fontFace: NUM, fontSize: 16, color, align: 'right' });
 const titlePh = { name: 'title', type: 'title', x: L, y: 0.5, w: CW, h: 0.85, fontFace: FONT, fontSize: 40, bold: true, color: K.ink, valign: 'middle', align: 'left', margin: 0 };
-pres.defineSlideMaster({ title: 'LIGHT', background: { color: 'FFFFFF' }, objects: [{ placeholder: { options: titlePh, text: '' } }], slideNumber: num(K.muted) });
-pres.defineSlideMaster({ title: 'LIGHT_BARE', background: { color: 'FFFFFF' }, objects: [], slideNumber: num(K.muted) });
+pres.defineSlideMaster({ title: 'LIGHT', background: { color: K.bg }, objects: [{ placeholder: { options: titlePh, text: '' } }], slideNumber: num(K.muted) });
+pres.defineSlideMaster({ title: 'LIGHT_BARE', background: { color: K.bg }, objects: [], slideNumber: num(K.muted) });
 pres.defineSlideMaster({ title: 'DARK', background: { path: A('v2/bg-deep.png') }, objects: [], slideNumber: num(K.dMuted) });
 pres.defineSlideMaster({ title: 'PHOTO', background: { color: '0B2A3C' }, objects: [], slideNumber: num('FFFFFF') });
 pres.defineSlideMaster({ title: 'COVER', background: { color: '0B2A3C' }, objects: [] });
@@ -149,9 +151,9 @@ pres.addSection({ title: S1 });
   s.addImage({ path: A('v2/shade-cover.png'), x: 0, y: 0, w: W, h: H, objectName: 'cover-shade', altText: '漸層遮罩' });
   txt(s, '智慧低碳養殖', { x: L, y: 3.85, w: 10, h: 1.3, fontSize: 72, bold: true, color: 'FFFFFF' });
   txt(s, '預測水質，避開尖峰電價', { x: L, y: 5.15, w: 10, h: 0.65, fontSize: 30, color: 'E6EEF0' });
-  txt(s, '海洋永續發展科技概論　〔組員姓名〕', { x: L, y: 6.3, w: 11, h: 0.45, fontSize: 20, color: 'C7D3D8' });
+  txt(s, '第四組　許庭耀　盧恩劭　劉宇軒', { x: L, y: 6.3, w: 11, h: 0.45, fontSize: 20, color: 'C7D3D8' });
   notes(s, '海洋工程學系', 20,
-    '各位老師、同學好，我們是〔組別〕。今天報告的題目是「智慧低碳養殖：結合水質預測與動態電價之增氧最佳化控制系統」。' +
+    '各位老師、同學好，我們是海洋永續發展科技概論第四組，組員是許庭耀、盧恩劭、劉宇軒。今天報告的題目是「智慧低碳養殖：結合水質預測與動態電價之增氧最佳化控制系統」。' +
     '背景這張是台南七股的魚塭。我們想回答一個問題：養殖池的水車，能不能在不讓蝦子缺氧的前提下，少開一點、而且開在電價便宜的時段？');
 }
 chapter(S1, 1, '問題', '為什麼水車要整晚開著', '海洋工程學系');
@@ -163,9 +165,8 @@ chapter(S1, 1, '問題', '為什麼水車要整晚開著', '海洋工程學系')
     { text: ' 成', options: { fontSize: 72, bold: true, color: K.ink } },
   ], { x: L, y: 1.35, w: 7.6, h: 2.9, valign: 'bottom' });
   txt(s, '電費約佔養殖成本', { x: L, y: 4.45, w: 7.4, h: 0.75, fontSize: 40, bold: true });
-  txt(s, TBD, { x: L, y: 5.35, w: 7.4, h: 0.5, fontSize: 24, color: K.red });
   notes(s, '海洋工程學系', 35,
-    '先講養殖戶面對的問題。根據漁業署的說法，電費大約佔養殖生產成本的兩到四成，而增氧水車是池塘養殖主要的用電設備；這個數字的原始出處我們還在請組員確認，所以標了待查證。' +
+    '先講養殖戶面對的問題。根據農政與農情〈水產養殖節電現況及展望〉（陳奕中，2015）與農業部的漁電共生相關文章，電費大約佔養殖生產成本的兩到四成，而增氧水車是池塘養殖主要的用電設備。' +
     '右邊就是水車：馬達帶動葉輪打水，把空氣裡的氧氣打進池子。一個池子常常同時開好幾台，而且一開就是一整晚。');
 }
 { // 滿版照片＋主張
@@ -197,20 +198,22 @@ chapter(S2, 2, '方法', '預測、最佳化、三層安全', '資訊工程學�
 { // 四層架構
   const s = add('LIGHT', S2);
   title(s, '四層架構');
-  const layers = [['感測', K.amber], ['資料', K.ink], ['預測與\n最佳化', K.teal], ['儀表板\n與告警', K.ink]];
-  const bw = 2.6, gap = (CW - 4 * bw) / 3, y = 2.25, bh = 2.3;
-  layers.forEach(([h, col], i) => {
+  // 版面：四個大方塊橫跨整個內容寬，佔滿 y 1.7–6.7（約頁面 70%）
+  const layers = [['感測', K.amber, 'DO'], ['資料', K.ink, '1 min'], ['預測與\n最佳化', K.teal, 'MPC'], ['儀表板\n與告警', K.ink, 'Web']];
+  const bw = 2.55, gap = (CW - 4 * bw) / 3, y = 1.75, bh = 3.55;
+  layers.forEach(([h, col, tag], i) => {
     const x = L + i * (bw + gap);
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-      x, y, w: bw, h: bh, rectRadius: 0.14, fill: { color: i === 2 ? 'E3F1EF' : K.tint },
-      line: i === 0 ? { color: K.amber, width: 2.25, dashType: 'dash' } : { type: 'none' }, objectName: `layer-${i + 1}`,
+      x, y, w: bw, h: bh, rectRadius: 0.16, fill: { color: i === 2 ? K.tealTint : K.tint },
+      line: i === 0 ? { color: K.amber, width: 2.5, dashType: 'dash' } : { type: 'none' }, objectName: `layer-${i + 1}`,
     });
-    txt(s, String(i + 1), { x: x + 0.3, y: y + 0.3, w: 1, h: 0.6, fontFace: NUM, bold: true, fontSize: 32, color: col });
-    txt(s, h, { x: x + 0.3, y: y + 1.05, w: bw - 0.45, h: 1.0, fontSize: 28, bold: true, color: col, valign: 'top' });
-    if (i < 3) arrow(s, x + bw + 0.08, y + bh / 2, x + bw + gap - 0.08, y + bh / 2, K.muted, 2.5);
+    txt(s, String(i + 1), { x: x + 0.3, y: y + 0.3, w: 1.4, h: 1.1, fontFace: NUM, bold: true, fontSize: 66, color: col });
+    txt(s, h, { x: x + 0.3, y: y + 1.55, w: bw - 0.45, h: 1.15, fontSize: 32, bold: true, color: col, valign: 'top' });
+    txt(s, tag, { x: x + 0.3, y: y + bh - 0.75, w: bw - 0.45, h: 0.5, fontFace: NUM, fontSize: 22, color: K.muted });
+    if (i < 3) arrow(s, x + bw + 0.06, y + bh / 2, x + bw + gap - 0.06, y + bh / 2, K.muted, 3);
   });
-  s.addShape(pres.shapes.LINE, { x: L + bw / 2, y: y + bh, w: 0, h: 0.75, line: { color: K.amber, width: 2, dashType: 'dash' }, objectName: 'sensor-link' });
-  txt(s, '感測層用數位孿生模擬', { x: L, y: y + bh + 0.85, w: CW, h: 0.7, fontSize: 32, bold: true, color: K.amber });
+  s.addShape(pres.shapes.LINE, { x: L + bw / 2, y: y + bh, w: 0, h: 0.55, line: { color: K.amber, width: 2.25, dashType: 'dash' }, objectName: 'sensor-link' });
+  txt(s, '感測層用數位孿生模擬', { x: L, y: y + bh + 0.6, w: CW, h: 0.7, fontSize: 32, bold: true, color: K.amber });
   notes(s, '資訊工程學系', 55,
     '系統分成四層。第一層是感測：量測溶氧、水溫和用電。第二層是資料：把每分鐘的量測和天氣預報、時間電價整合起來。' +
     `第三層是核心：用水質模型預測未來 ${c.horizonH} 小時的溶氧，再用最佳化排出既省錢又安全的水車計畫，每 ${c.replanMin} 分鐘重算一次。第四層是儀表板和告警。` +
@@ -220,12 +223,34 @@ chapter(S2, 2, '方法', '預測、最佳化、三層安全', '資訊工程學�
   const s = add('LIGHT', S2);
   title(s, '三系分工');
   const cols = [['海工', K.teal, '水質模型、減碳'], ['機械', K.amber, '水車與安全硬體'], ['資工', K.ink, '最佳化與網頁']];
-  const cw = 3.6, gap = (CW - 3 * cw) / 2;
+  // 每系一張成果縮圖：海工＝DO 日夜曲線、機械＝三層安全圖、資工＝網站截圖
+  const cw = 3.6, gap = (CW - 3 * cw) / 2, cy0 = 1.75, ch = 2.55, pad = 0.14;
   cols.forEach(([n, col, d], i) => {
     const x = L + i * (cw + gap);
-    s.addShape(pres.shapes.OVAL, { x: x + (cw - 2.0) / 2, y: 2.45, w: 2.0, h: 2.0, fill: { color: col }, line: { type: 'none' }, objectName: `dept-${i + 1}` });
-    txt(s, n, { x: x + (cw - 2.0) / 2, y: 2.45, w: 2.0, h: 2.0, fontSize: 40, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
-    txt(s, d, { x, y: 4.85, w: cw, h: 0.7, fontSize: 30, bold: true, align: 'center' });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+      x, y: cy0, w: cw, h: ch, rectRadius: 0.12, fill: { color: 'FFFFFF' }, line: { color: K.line, width: 0.75 },
+      shadow: { type: 'outer', color: '000000', opacity: 0.12, blur: 10, offset: 3, angle: 90 }, objectName: `dept-card-${i + 1}`,
+    });
+    const iw = cw - 2 * pad;
+    if (i === 0) {
+      const ih = iw * 5.55 / 12.3;
+      img(s, 'v2/do-main.png', x + pad, cy0 + (ch - ih) / 2, { w: iw, name: 'thumb-do', alt: '海工成果：DO 日夜曲線' });
+    } else if (i === 1) { // 三層安全圖縮小版
+      const rings = [[K.teal, K.tealTint], [K.amber, K.amberTint], [K.red, K.redTint]];
+      rings.forEach(([lc, fc], k) => {
+        const ix = 0.32 * k, iy = 0.42 * k;
+        s.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+          x: x + 0.3 + ix, y: cy0 + 0.3 + iy, w: cw - 0.6 - 2 * ix, h: ch - 0.6 - 1.2 * iy, rectRadius: 0.1,
+          fill: { color: fc }, line: { color: lc, width: 1.75 }, objectName: `thumb-ring-${k}`,
+        });
+      });
+    } else {
+      const ih = iw * 9 / 16;
+      s.addImage({ path: A('sim-sunny-1400.png'), x: x + pad, y: cy0 + (ch - ih) / 2, w: iw, h: ih, objectName: 'thumb-site', altText: '資工成果：網站即時模擬畫面' });
+    }
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + (cw - 1.6) / 2, y: 4.65, w: 1.6, h: 0.72, rectRadius: 0.36, fill: { color: col }, line: { type: 'none' }, objectName: `dept-${i + 1}` });
+    txt(s, n, { x: x + (cw - 1.6) / 2, y: 4.65, w: 1.6, h: 0.72, fontSize: 30, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
+    txt(s, d, { x, y: 5.6, w: cw, h: 0.65, fontSize: 28, bold: true, align: 'center' });
   });
   notes(s, '三系各一位（每人約 20 秒）', 60,
     '這個專案剛好需要三個系的專業。【海工】我們負責水質物理模型：溶氧怎麼隨光合作用、呼吸和水溫變化，也負責最後的減碳計算。' +
@@ -283,39 +308,46 @@ chapter(S2, 2, '方法', '預測、最佳化、三層安全', '資訊工程學�
     img(s, f, L + 1.9, y, { h: 1.1, name: path.basename(f, '.png') });
   });
   txt(s, [{ text: `EF ＝ ${EF}`, options: { fontFace: NUM, bold: true, color: K.teal } }, { text: '　能源署 114 年度公告', options: { color: K.ink } }], { x: L, y: 5.25, w: CW, h: 0.6, fontSize: 26 });
-  txt(s, [{ text: 'c(t)', options: { fontFace: 'Cambria Math', italic: true } }, { text: ' 電價為佔位值' }, { text: TBD, options: { color: K.red } }], { x: L, y: 5.95, w: CW, h: 0.6, fontSize: 26, color: K.ink });
+  const tw = prm.tariff;
+  txt(s, [{ text: 'c(t)', options: { fontFace: 'Cambria Math', italic: true, color: K.amber } }, { text: '　台電低壓三段式電價', options: { color: K.ink } }], { x: L, y: 5.95, w: CW, h: 0.6, fontSize: 26 });
   notes(s, '機械工程學系', 20,
     `有了用電量，電費和碳排都是一行公式：台數乘功率乘時間，再乘上那個時段的電價，就是電費；乘上排碳係數，就是碳排。排碳係數用經濟部能源署公布的 114 年度電力排碳係數，每度 ${EF} 公斤。` +
-    '電價目前是參考台電三段式時間電價的佔位值，組員正在依台電電價表核對。');
+    `電價用台電「農漁業適用低壓電力三段式時間電價」：夏月平日尖峰下午四點到十點每度 ${tw.peak} 元、半尖峰 ${tw.semi} 元、離峰 ${tw.off} 元；週六、週日比較便宜，月報第一天設為週一，週末套用對應電價。`);
 }
 { // MPC
   const s = add('LIGHT', S2);
   title(s, `每 ${c.replanMin} 分鐘，重排未來 ${c.horizonH} 小時`);
-  const cx = L + 0.4, cy = 1.65, bw = 2.35, bh = 1.15, gx = 0.85, gy = 0.95;
-  const nodes = [['預測', cx, cy, K.teal], ['規劃', cx + bw + gx, cy, K.teal], ['執行', cx + bw + gx, cy + bh + gy, K.amber], ['量測', cx, cy + bh + gy, K.amber]];
-  nodes.forEach(([t, x, y, col], i) => {
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: bw, h: bh, rectRadius: 0.14, fill: { color: K.tint }, line: { type: 'none' }, objectName: `mpc-${i}` });
-    txt(s, t, { x, y, w: bw, h: bh, fontSize: 34, bold: true, color: col, align: 'center', valign: 'middle' });
+  // 版面：四步驟橫跨整個內容寬，下方回授箭頭，再下方是目標函數（圖佔 y 1.75–6.6）
+  const bw = 2.5, bh = 2.05, y0 = 1.8, gx = (CW - 4 * bw) / 3;
+  const nodes = [['預測', K.teal, K.tealTint], ['規劃', K.teal, K.tealTint], ['執行', K.amber, K.amberTint], ['量測', K.amber, K.amberTint]];
+  nodes.forEach(([t, col, fc], i) => {
+    const x = L + i * (bw + gx);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: y0, w: bw, h: bh, rectRadius: 0.16, fill: { color: fc }, line: { type: 'none' }, objectName: `mpc-${i}` });
+    txt(s, String(i + 1), { x: x + 0.25, y: y0 + 0.18, w: 0.8, h: 0.5, fontFace: NUM, bold: true, fontSize: 24, color: col });
+    txt(s, t, { x, y: y0 + 0.35, w: bw, h: bh - 0.35, fontSize: 40, bold: true, color: col, align: 'center', valign: 'middle' });
+    if (i < 3) arrow(s, x + bw + 0.06, y0 + bh / 2, x + bw + gx - 0.06, y0 + bh / 2, K.muted, 3);
   });
-  arrow(s, cx + bw + 0.1, cy + bh / 2, cx + bw + gx - 0.1, cy + bh / 2, K.muted);
-  arrow(s, cx + bw + gx + bw / 2, cy + bh + 0.1, cx + bw + gx + bw / 2, cy + bh + gy - 0.1, K.muted);
-  arrow(s, cx + bw + gx - 0.1, cy + bh + gy + bh / 2, cx + bw + 0.1, cy + bh + gy + bh / 2, K.muted);
-  arrow(s, cx + bw / 2, cy + bh + gy - 0.1, cx + bw / 2, cy + bh + 0.1, K.muted);
-  txt(s, '目標：\n電費＋λ×碳排最小', { x: 7.4, y: 2.3, w: W - 7.4 - L, h: 1.6, fontSize: 32, bold: true, valign: 'middle' });
-  img(s, 'v2/eq-obj.png', 0, 5.75, { h: 0.95, name: 'eq-obj', alt: '目標函數' });
+  // 回授：量測 → 預測
+  const xa = L + bw / 2, xb = L + 3 * (bw + gx) + bw / 2, yb = y0 + bh + 0.55;
+  const ln = { color: K.muted, width: 3 };
+  s.addShape(pres.shapes.LINE, { x: xb, y: y0 + bh + 0.06, w: 0, h: yb - y0 - bh - 0.06, line: { ...ln }, objectName: 'loop-down' });
+  s.addShape(pres.shapes.LINE, { x: xa, y: yb, w: xb - xa, h: 0, line: { ...ln }, objectName: 'loop-back' });
+  arrow(s, xa, yb, xa, y0 + bh + 0.06, K.muted, 3);
+  txt(s, '目標：電費＋λ×碳排最小', { x: L, y: 4.75, w: CW, h: 0.65, fontSize: 30, bold: true, align: 'center' });
+  img(s, 'v2/eq-obj.png', 0, 5.6, { h: 0.9, name: 'eq-obj', alt: '目標函數' });
   s._centerEq = true;
   notes(s, '資訊工程學系', 50,
     `資工系負責排程，我們用模型預測控制 MPC。目標是讓未來 ${c.horizonH} 小時的電費加上 λ 乘碳排最小；λ 是影子碳價，參考碳費一般費率每公噸 300 元，也就是每公斤 ${c.lambda} 元。` +
     '要說明的是，養殖場的排放規模不在碳費徵收範圍內，這個權重只是把碳排放進決策。' +
-    `限制條件是預測溶氧要高於 ${c.threshold.toFixed(1)} 加 ${c.margin} 的裕度、台數為整數、避免馬達頻繁啟停，細節在附錄。執行方式是左邊的循環：預測、規劃、只執行第一步，再用最新量測重來，每 ${c.replanMin} 分鐘一次。`);
+    `限制條件是預測溶氧要高於 ${c.threshold.toFixed(1)} 加 ${c.margin} 的裕度、台數為整數、避免馬達頻繁啟停，細節在附錄。執行方式是上面的循環：預測、規劃、只執行第一步，再用最新量測重來，每 ${c.replanMin} 分鐘一次。`);
 }
 { // 三層安全
   const s = add('LIGHT', S2);
   title(s, '省電永遠排在安全後面');
   const rings = [
-    [L + 1.6, 1.7, 8.5, 5.0, K.teal, 'E9F3F2', 'MPC', `預測預留 ${c.margin} 裕度`],
-    [L + 2.15, 3.05, 7.4, 3.15, K.amber, 'FBF1E4', '安全層', `低於 ${thrOn} 全開`],
-    [L + 2.7, 4.4, 6.3, 1.35, K.red, 'F8E6E4', '硬體', '斷網即全開'],
+    [L + 1.6, 1.7, 8.5, 5.0, K.teal, K.tealTint, 'MPC', `預測預留 ${c.margin} 裕度`],
+    [L + 2.15, 3.05, 7.4, 3.15, K.amber, K.amberTint, '安全層', `低於 ${thrOn} 全開`],
+    [L + 2.7, 4.4, 6.3, 1.35, K.red, K.redTint, '硬體', '斷網即全開'],
   ];
   rings.forEach(([x, y, w, h, col, fill, t, d], i) => {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.2, fill: { color: fill }, line: { color: col, width: 2.5 }, objectName: `ring-${i}` });
@@ -408,27 +440,33 @@ pres.addSection({ title: S4 });
 chapter(S4, 4, '價值', '減碳與商業應用', '海洋工程學系');
 { // 減碳換算
   const s = add('LIGHT', S4);
-  title(s, '少用的電，換成減碳');
+  title(s, '省電，就是減碳');
+  txt(s, '比 24 小時全開', { x: L, y: 1.45, w: 6, h: 0.55, fontSize: 26, color: K.muted });
   const base = sens.mixes.find((m) => m.label === '預設').runs.find((r) => r.seed === sens.seeds[0]);
   const kWh = base.kWhA - base.kWhC, co2 = kWh * EF, cost = base.costA - base.costC;
-  const steps = [[fmt(kWh), 'kWh／月', '少用電量', K.ink], [fmt(co2), 'kgCO₂e／月', `× ${EF}`, K.teal], [(co2 * 12 / 1000).toFixed(1), '公噸／年', '× 12 個月', K.teal]];
+  const kWhVsB = base.kWhB - base.kWhC, costVsB = base.costB - base.costC;
+  const r100 = (x) => fmt(Math.round(x / 100) * 100);
+  const steps = [[fmt(kWh), 'kWh／月', '', K.ink], [fmt(co2), 'kgCO₂e／月', `× ${EF}`, K.teal], [(co2 * 12 / 1000).toFixed(1), '公噸／年', '× 12', K.teal]];
   const bw = 3.35, gap = (CW - 3 * bw) / 2;
   steps.forEach(([v, u, d, col], i) => {
     const x = L + i * (bw + gap);
-    txt(s, d, { x, y: 2.0, w: bw, h: 0.55, fontSize: 24, color: K.muted, fontFace: i === 0 ? FONT : NUM });
-    txt(s, v, { x, y: 2.6, w: bw, h: 1.5, fontFace: NUM, bold: true, fontSize: 84, color: col, valign: 'middle' });
-    txt(s, u, { x, y: 4.15, w: bw, h: 0.55, fontSize: 26, bold: true });
-    if (i < 2) arrow(s, x + bw - 0.15, 3.35, x + bw + gap - 0.25, 3.35, K.muted, 3);
+    if (d) txt(s, d, { x, y: 2.2, w: bw, h: 0.55, fontSize: 24, color: K.muted, fontFace: NUM });
+    txt(s, v, { x, y: 2.75, w: bw, h: 1.5, fontFace: NUM, bold: true, fontSize: 84, color: col, valign: 'middle' });
+    txt(s, u, { x, y: 4.3, w: bw, h: 0.55, fontSize: 26, bold: true });
+    if (i < 2) arrow(s, x + bw - 0.15, 3.5, x + bw + gap - 0.25, 3.5, K.muted, 3);
   });
-  txt(s, [{ text: '電費每月省約 ', options: { color: K.ink } }, { text: `${(cost / 10000).toFixed(1)}`, options: { fontFace: NUM, bold: true, color: K.amber } }, { text: ' 萬元', options: { color: K.ink } }],
-    { x: L, y: 5.45, w: CW, h: 0.7, fontSize: 30 });
+  txt(s, [{ text: '月省電費約 ', options: { color: K.ink } }, { text: r100(cost), options: { fontFace: NUM, bold: true, color: K.amber } }, { text: ' 元', options: { color: K.ink } }],
+    { x: L, y: 5.3, w: CW, h: 0.6, fontSize: 28 });
+  txt(s, [{ text: '比定時排程，月少用 ', options: { color: K.muted } }, { text: fmt(kWhVsB), options: { fontFace: NUM, bold: true, color: K.teal } }, { text: ' kWh', options: { color: K.muted, fontFace: NUM } }],
+    { x: L, y: 6.0, w: CW, h: 0.6, fontSize: 26 });
   notes(s, '海洋工程學系', 35,
-    `把省下的電換算成碳排。以預設天氣比例的月報為例，智慧排程每月比全開少用 ${fmt(kWh)} 度電，乘上能源署 114 年度每度 ${EF} 公斤的排碳係數，約減少 ${fmt(co2)} 公斤二氧化碳當量；` +
-    `直接乘 12，一年約 ${(co2 * 12 / 1000).toFixed(1)} 公噸，同時每月省約 ${fmt(cost)} 元電費。要提醒：電價是佔位值，還在核對；乘 12 也忽略了非夏月電價和水溫的季節差異，只是數量級估算。`);
+    `把省下的電換算成碳排。這頁比較的對象是 24 小時全開，跟前面「比定時排程」的百分比不同。以預設天氣比例的月報為例，智慧排程每月比全開少用 ${fmt(kWh)} 度電，乘上能源署 114 年度每度 ${EF} 公斤的排碳係數，約減少 ${fmt(co2)} 公斤二氧化碳當量；` +
+    `乘 12 一年約 ${(co2 * 12 / 1000).toFixed(1)} 公噸，同時每月省約 ${fmt(cost)} 元電費。如果跟固定定時排程比，每月約少用 ${fmt(kWhVsB)} 度電、省約 ${fmt(costVsB)} 元。` +
+    '要提醒：乘 12 是簡化外推，月報只模擬夏月，忽略了季節差異、非夏月電價和水溫變化，只是數量級估算。');
 }
 { // 商業價值：左圖右文
   const s = add('LIGHT_BARE', S4);
-  photo(s, 'photos/shrimp.jpg', 0, 0, 4.6, H, '白蝦');
+  photo(s, 'photos/xuejia-village-aerial.jpg', 0, 0, 4.6, H, '台南學甲魚塭與聚落空拍');
   const x = 5.3, w = W - x - L;
   txt(s, '數據給誰用', { x, y: 0.5, w, h: 0.85, fontSize: 40, bold: true, valign: 'middle' });
   const who = [['養殖戶', '省電少倒池', K.teal], ['通路餐飲', '低碳履歷', K.amber], ['銀行', '永續連結貸款', K.ink]];
@@ -455,7 +493,7 @@ chapter(S4, 4, '價值', '減碳與商業應用', '海洋工程學系');
 { // 限制
   const s = add('LIGHT', S4);
   title(s, '誠實說明：三個限制');
-  const lim = ['參數與 θ 為簡化假設', '電價尚待查證', '尚無魚塭實測'];
+  const lim = ['參數與 θ 為簡化假設', '年值由夏月外推', '尚無魚塭實測'];
   lim.forEach((t, i) => {
     const y = 1.95 + i * 1.45;
     dot(s, L, y + 0.25, 0.36, K.amber);
@@ -463,7 +501,7 @@ chapter(S4, 4, '價值', '減碳與商業應用', '海洋工程學系');
   });
   notes(s, '資訊工程學系', 20,
     '我們也要誠實說明限制。第一，模型參數是校正後的假設值；溫度修正係數 θ 等於 1.024，在文獻中是用來修正水車的增氧傳輸係數，我們把它套用在光合作用和呼吸上，是本模型的簡化。' +
-    '第二，電價還在依台電電價表核對。第三，還沒有實際魚塭的量測驗證。');
+    '第二，月報只模擬夏月，一年的減碳量是乘 12 的簡化外推，沒有考慮非夏月電價和水溫。第三，還沒有實際魚塭的量測驗證。');
 }
 { // 下一步：滿版照片
   const s = add('PHOTO', S4);
@@ -482,7 +520,7 @@ chapter(S4, 4, '價值', '減碳與商業應用', '海洋工程學系');
   txt(s, 'potatocancode.github.io/smart-aquaculture-twin', { x: L, y: 5.8, w: 10, h: 0.5, fontSize: 20, color: 'D5E2E6' });
   notes(s, '全體', 0,
     '謝謝大家聆聽，歡迎提問。Q&A 可翻到附錄：A 是完整參數表，每個參數都標了來源類型；B 是 MPC 限制條件；C 解釋「為什麼全開時 DO 也只有約 4.3」；D 是 Demo 備用錄影；最後是參考文獻與圖片來源。' +
-    '被問到電價時，說明目前是佔位值，正依台電電價表核對；被問到碳費時，說明 λ 是影子碳價，養殖場不在碳費徵收範圍；被問到 DO 閾值 4.0 時，說明是比文獻常引用的 3.5 更保守的設計值，但該文獻原文單位寫作 ml/l，仍待查證。');
+    '被問到電價時，說明採用台電電價表附錄二的農漁業適用低壓電力三段式時間電價，月報第一天設為週一、週末套用週六與週日電價；被問到碳費時，說明 λ 是影子碳價，養殖場不在碳費徵收範圍；被問到 DO 閾值 4.0 時，說明這是本研究的設計值。');
 }
 
 // =====================================================================
@@ -503,12 +541,12 @@ pres.addSection({ title: SA });
     });
     s.addTable(rows, {
       x: L, y: 1.6, w: CW, colW: [3.3, 2.3, 1.7, 4.433], rowH: 0.52,
-      fontFace: FONT, fontSize: 17, color: K.ink, fill: { color: 'FFFFFF' }, valign: 'middle',
+      fontFace: FONT, fontSize: 17, color: K.ink, fill: { color: 'FBF8F2' }, valign: 'middle',
       border: { type: 'solid', pt: 0.75, color: K.line }, margin: [0.03, 0.12, 0.03, 0.12], objectName: `params-${p + 1}`,
     });
     notes(s, '被問到的系所', 0,
       '這是模型用到的全部參數，數值直接從程式的 config.ts 讀出。「需求規格」是題目或設計時訂下的條件；「假設值」是合理但未實測的設定；「校正值」是調整到讓模型重現三個典型行為；' +
-      `排碳係數 ${EF} 是能源署 114 年度公告；SAE 1.8 在 Boyd 1998 的範圍內；θ 是假設值；DO 閾值 4.0 是比文獻常引用的 3.5 更保守的設計值，但該文獻原文單位待查證；電價仍待查證。`);
+      `排碳係數 ${EF} 是能源署 114 年度公告；SAE 1.8 在 Boyd 1998 的範圍內；θ 是假設值；DO 閾值 4.0 是本研究設計值；電價是台電電價表附錄二的農漁業適用低壓電力三段式時間電價。`);
   }
 }
 { // B MPC 限制條件
@@ -545,16 +583,18 @@ pres.addSection({ title: SA });
 { // D Demo 備用錄影
   const s = add('LIGHT', SA);
   title(s, '附錄 D　Demo 備用錄影');
-  const v = [['晴天', K.teal], ['豪雨', K.amber], ['斷網', K.red]];
-  const vw = 3.6, vh = vw * 9 / 16, gap = (CW - 3 * vw) / 2;
-  v.forEach(([n, col], i) => {
-    const x = L + i * (vw + gap), y = 2.0;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: vw, h: vh, rectRadius: 0.1, fill: { color: K.tint }, line: { color: col, width: 2, dashType: 'dash' }, objectName: `video-${i + 1}` });
-    txt(s, [{ text: n, options: { bold: true, color: col, fontSize: 30, breakLine: true } }, { text: '〔插入錄影〕', options: { color: K.muted, fontSize: 20 } }], { x, y, w: vw, h: vh, align: 'center', valign: 'middle' });
+  // 錄影由 record.mjs 產生（1x 倍速播完 24 小時，約 60 秒）；封面為 24:00 結果畫面
+  const v = [['晴天', K.teal, 'sunny'], ['豪雨', K.amber, 'rain'], ['斷網', K.red, 'outage']];
+  const vw = 3.6, vh = vw * 9 / 16, gap = (CW - 3 * vw) / 2, y = 2.1;
+  v.forEach(([n, col, key], i) => {
+    const x = L + i * (vw + gap);
+    txt(s, n, { x, y: y - 0.62, w: vw, h: 0.5, fontSize: 26, bold: true, color: col });
+    const cover = 'data:image/png;base64,' + fs.readFileSync(A(`video/demo-${key}.png`)).toString('base64');
+    s.addMedia({ type: 'video', path: A(`video/demo-${key}.mp4`), cover, x, y, w: vw, h: vh, objectName: `video-${key}` });
   });
-  txt(s, '網路不穩時改播這三段錄影（插入 → 視訊 → 此裝置）', { x: L, y: 4.6, w: CW, h: 0.6, fontSize: 22, color: K.muted });
+  txt(s, '網路不穩時改播錄影，點畫面播放', { x: L, y: y + vh + 0.45, w: CW, h: 0.5, fontSize: 22, color: K.muted });
   notes(s, '資訊工程學系（備用）', 0,
-    '這頁是 Demo 的備案。正式報告前，請組員在網頁上依序錄好晴天、豪雨、斷網三段操作，每段約 60 到 80 秒；錄好後用「插入 → 視訊 → 此裝置」放進三個虛線框，刪掉框內文字，並設定成按一下就播放。');
+    '這頁是 Demo 的備案：三段錄影依序是晴天、豪雨、斷網，都是網站以 1 倍速播完 24 小時，每段約 60 秒。點一下畫面開始播放；也可以在播放時說明與現場 Demo 相同的重點。');
 }
 { // 參考文獻
   const s = add('LIGHT', SA);
@@ -562,22 +602,25 @@ pres.addSection({ title: SA });
   const refs = [
     ['經濟部能源署（2026）。114 年度電力排碳係數（2026-06-02 公布）。', 'https://www.moeaea.gov.tw/ecw/populace/content/wHandMenuFile.ashx?file_id=17083'],
     ['Boyd, C. E. (1998). Pond water aeration systems. Aquacultural Engineering, 18, 9–40.', 'https://ecowin.org/pdf/documents/Boyd%201998%20pond%20aeration%20systems.pdf'],
-    ['Poonkodi, A. et al. (2016). Water quality characteristics of Litopenaeus vannamei shrimp culture systems in Thoothukudi District. J. Exp. Zool. India, 19(1), 195–200.（轉引 Boyd, 1990；原文單位為 ml/l，待查證）', 'https://connectjournals.com/file_full_text/2430901H_195-200.pdf'],
+    ['Poonkodi, A. et al. (2016). Water quality characteristics of Litopenaeus vannamei shrimp culture systems in Thoothukudi District. J. Exp. Zool. India, 19(1), 195–200.（原文單位為 ml/L，與本研究閾值的關係待查證）', 'https://connectjournals.com/file_full_text/2430901H_195-200.pdf'],
     ['ETtoday 新聞雲（2024-10-07）。碳費拍板！一般費率每公噸 300 元。（環境部原始公告待查證）', 'https://www.ettoday.net/news/20241007/2830698.htm'],
-    ['農業部漁業署。水產養殖用電相關新聞稿（電費佔成本 2–4 成）〔待查證〕', 'https://www.fa.gov.tw/cht/NewsPaper/content.aspx?id=866&chk=B2FA3D5F-39E1-456E-8D9A-C3524CC500B7&param='],
-    ['台灣電力公司。各類電價表及計算範例〔待查證〕', 'https://www.taipower.com.tw/media/wzicn04w/%E5%90%84%E9%A1%9E%E9%9B%BB%E5%83%B9%E8%A1%A8%E5%8F%8A%E8%A8%88%E7%AE%97%E7%AF%84%E4%BE%8B.pdf?mediaDL=true'],
+    ['陳奕中（2015）。水產養殖節電現況及展望。農政與農情，第280期。', 'https://www.moa.gov.tw/ws.php?id=2503585'],
+    ['農業部（無日期）。漁電共生相關文章（農政視野）。', 'https://www.moa.gov.tw/ws.php?id=2512822'],
+    ['台灣電力公司（2025）。電價表（114年11月17日經濟部經授能字第11400334600號函同意備查），附錄二。', ''],
   ];
   const runs = [];
   refs.forEach(([t, u], i) => {
-    runs.push({ text: t, options: { color: K.ink, breakLine: true } });
-    runs.push({ text: u.length > 95 ? u.slice(0, 92) + '…' : u, options: { color: K.teal, fontSize: 12, hyperlink: { url: u }, breakLine: i < refs.length - 1 } });
+    const last = i === refs.length - 1;
+    runs.push({ text: t, options: { color: K.ink, breakLine: !!u || !last } });
+    if (u) runs.push({ text: u.length > 95 ? u.slice(0, 92) + '…' : u, options: { color: K.teal, fontSize: 12, hyperlink: { url: u }, breakLine: !last } });
   });
-  txt(s, runs, { x: L, y: 1.55, w: CW, h: 5.3, fontSize: 16, paraSpaceAfter: 6, valign: 'top' });
-  notes(s, '全體（Q&A）', 0, '本報告引用的外部數字與來源。標〔待查證〕的項目，組員正在依原始公告核對；網址可直接點開。');
+  txt(s, runs, { x: L, y: 1.5, w: CW, h: 5.45, fontSize: 16, paraSpaceAfter: 5, valign: 'top' });
+  notes(s, '全體（Q&A）', 0, '本報告引用的外部數字與來源，網址可直接點開。標「待查證」的是碳費的環境部原始公告，以及 DO 閾值文獻的單位。');
 }
-{ // 圖片來源
-  const s = add('LIGHT', SA);
-  title(s, '圖片來源');
+const creditSlide = add('LIGHT', SA);
+title(creditSlide, '圖片來源');
+function fillCredits() { // 所有頁面建立後才填表，才能涵蓋 3B 等後面頁面的照片
+  const s = creditSlide;
   const used = new Set();
   for (const sl of slides) for (const o of sl._slideObjects ?? []) if (o?.image) used.add(path.basename(o.image));
   const list = credits.filter((c0) => used.has(c0.file));
@@ -595,6 +638,18 @@ pres.addSection({ title: SA });
   txt(s, '依各授權條款標示作者與授權；照片經裁切。', { x: L, y: 6.75, w: 10, h: 0.4, fontSize: 16, color: K.muted });
   notes(s, '全體（Q&A）', 0, '簡報中所有照片都來自 Wikimedia Commons，以 CC0、CC BY 或 CC BY-SA 授權釋出，依授權標示作者。');
 }
+{ // 3B 備用頁：不依賴未查證數字的開場
+  const s = add('PHOTO', SA);
+  photo(s, 'photos/shrimp-aerators.jpg', 0, 0, W, H, '養蝦池中運轉的水車');
+  s.addImage({ path: A('v2/shade-cover.png'), x: 0, y: 0, w: W, h: H, objectName: 'shade', altText: '漸層遮罩' });
+  txt(s, '備用 3B', { x: L, y: 0.55, w: 3, h: 0.45, fontFace: NUM, fontSize: 18, color: 'C7D3D8' });
+  txt(s, '一池好幾台，一開就是一整晚', { x: L, y: 4.3, w: 11.5, h: 1.0, fontSize: 48, bold: true, color: 'FFFFFF' });
+  notes(s, '海洋工程學系（備用，取代第 3 頁）', 35,
+    '先講養殖戶面對的問題。增氧水車是池塘養殖主要的用電設備：馬達帶動葉輪打水，把空氣裡的氧氣打進池子。一個池子常常同時開好幾台，而且一開就是一整晚。' +
+    '（如果不想在開場引用電費佔比的數字，用這頁取代第 3 頁。）');
+  s._sec = 0; // 備用頁不計入總時間
+}
+fillCredits();
 
 // ---------- 置中公式圖、檢查時間 ----------
 for (const s of slides) {

@@ -1,7 +1,8 @@
 /**
  * ESG 月報：隨機天氣下連續模擬多天（DO 跨日延續），比較三種策略
  */
-import { LIGHT, MONTHLY, SIM, Sky } from '../config';
+import { DayType, LIGHT, MONTHLY, SIM, Sky } from '../config';
+import { dayTypeAt } from './tariff';
 import { STRATEGY_IDS, Simulation, StrategyId } from './engine';
 import { Rng, mulberry32 } from './rng';
 import { Settings } from './settings';
@@ -28,6 +29,7 @@ export interface Totals {
 
 export interface DayResult {
   day: number;
+  dayType: DayType;
   sky: Sky;
   forecastSky: Sky;
   /** 當日各策略數值 */
@@ -84,7 +86,8 @@ export function runMonthly(input: MonthlyInput, onProgress?: (done: number, tota
     (m) => cf[fcSky[Math.floor(m / 1440)]],
     daySky, fcSky,
   );
-  const sim = new Simulation({ weather, settings: input.settings, days, gridStep: input.gridStep ?? 0.1 });
+  // 第 1 天設為週一，週六、週日套用對應電價
+  const sim = new Simulation({ weather, settings: input.settings, days, startDow: 0, gridStep: input.gridStep ?? 0.1 });
 
   const out: DayResult[] = [];
   const snap = () => Object.fromEntries(STRATEGY_IDS.map((id) => {
@@ -106,7 +109,7 @@ export function runMonthly(input: MonthlyInput, onProgress?: (done: number, tota
       belowMin: cur[id].belowMin - prev[id].belowMin,
       minDO: minDO[id],
     }])) as Record<StrategyId, Totals>;
-    out.push({ day: d + 1, sky: daySky[d], forecastSky: fcSky[d], daily });
+    out.push({ day: d + 1, dayType: dayTypeAt(d * 1440), sky: daySky[d], forecastSky: fcSky[d], daily });
     prev = cur;
     onProgress?.(d + 1, days);
   }

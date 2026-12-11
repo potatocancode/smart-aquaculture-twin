@@ -30,7 +30,7 @@ const PARAMS: Row[] = [
   ['SAE', '標準曝氣效率', `${AERATOR.sae} kg O₂/kWh`, 'Boyd (1998) 平均 2.2、範圍 1.1–3.0；取偏保守值'],
   ['N', '水車台數', `${AERATOR.count} 台`, '需求規格'],
   ['K_{aer}', '單台等效 KLa', `${kAer.toFixed(4)} 1/h`, '由規格推算'],
-  ['DO_{min}', '安全閾值', `${CONTROL.threshold} mg/L`, '設計值，比文獻常引用的 3.5 更保守（單位待查證）'],
+  ['DO_{min}', '安全閾值', `${CONTROL.threshold} mg/L`, '本研究設計值'],
   ['\\delta', 'MPC 安全裕度', `${CONTROL.margin} mg/L`, '需求規格'],
   ['\\lambda', '碳排權重', `${CONTROL.lambda} 元/kgCO₂e`, '影子碳價，參考碳費一般費率 300 元/公噸'],
   ['EF', '電力排碳係數', `${CARBON_FACTOR} kgCO₂e/kWh`, '能源署 114 年度公告'],
@@ -103,17 +103,26 @@ export function ModelDocs() {
       </section>
 
       <section>
-        <h3>3. 時間電價（夏月・新制，佔位值）</h3>
+        <h3>3. 時間電價（農漁業適用低壓電力三段式・夏月平日）</h3>
         <div className="tariff-strip">
           {periods.map((p) => (
             <div key={p.start} className={`tier tier-${p.tier}`} style={{ flex: p.end - p.start }}>
               <b>{TIER_LABEL[p.tier]}</b>
               <span>{String(p.start).padStart(2, '0')}–{p.end}:00</span>
-              <span>{TARIFF_RATES.summer[p.tier]} 元/度</span>
+              <span>{TARIFF_RATES.summer.weekday[p.tier]} 元/度</span>
             </div>
           ))}
         </div>
-        <p className="note todo">⚠ 時段與費率需由組員依台電最新費率表（含適用用電類別）核對後替換。</p>
+        <p className="note">
+          週六：夏月 09:00–24:00 半尖峰 {TARIFF_RATES.summer.saturday.semi} 元/度、其餘離峰 {TARIFF_RATES.summer.saturday.off} 元/度。
+          週日及離峰日：全天離峰 {TARIFF_RATES.summer.sunday.off} 元/度。
+          非夏月平日無尖峰：06:00–11:00、14:00–24:00 半尖峰 {TARIFF_RATES.nonSummer.weekday.semi} 元/度，
+          00:00–06:00、11:00–14:00 離峰 {TARIFF_RATES.nonSummer.weekday.off} 元/度。
+          ESG 月報第 1 天設為週一，週末套用對應電價；即時模擬為夏月平日。
+        </p>
+        <p className="note">
+          來源：台灣電力公司〈詳細電價表〉（114/11/17 經濟部經授能字第11400334600號函同意備查），附錄二，二、低壓電力電價，頁72。
+        </p>
       </section>
 
       <section>

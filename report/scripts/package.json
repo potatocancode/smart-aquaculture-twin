@@ -1,0 +1,15 @@
+{
+  "name": "report-scripts",
+  "private": true,
+  "type": "commonjs",
+  "description": "期末書面報告：數據、圖表與 docx 產生腳本（依賴 presentation/scripts 已安裝的 tsx、docx、playwright-core）",
+  "scripts": {
+    "data": "../../presentation/scripts/node_modules/.bin/tsx report-data.ts",
+    "figures": "python report-figures.py && node equations.mjs",
+    "docx": "node build-report.js",
+    "all": "npm run data && npm run figures && npm run docx"
+  },
+  "devDependencies": {
+    "docx": "^9.16.2"
+  }
+}

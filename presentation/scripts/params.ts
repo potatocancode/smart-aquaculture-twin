@@ -16,7 +16,7 @@ const rows: [string, string, string, string][] = [
   ['日均水溫', `${POND.meanTempC}`, '°C', '假設值'],
   ['水溫日夜振幅', `${POND.tempAmplitudeC}`, '°C', '需求規格'],
   ['水車台數', `${AERATOR.count}`, '台', '需求規格'],
-  ['單台功率', `${AERATOR.powerKW}`, 'kW', `假設值，核對銘牌${V}`],
+  ['單台功率', `${AERATOR.powerKW}`, 'kW', '假設值'],
   ['標準曝氣效率 SAE', `${AERATOR.sae}`, 'kg O₂/kWh', 'Boyd (1998) 平均 2.2、範圍 1.1–3.0，取偏保守值'],
   ['單台增氧係數 K_aer', kAer.toFixed(4), '1/h', '由規格推算'],
   ['最大產氧速率 P_max', `${BIO.pMax}`, 'mg/L/h', '校正值'],

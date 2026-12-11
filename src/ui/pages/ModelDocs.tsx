@@ -26,7 +26,7 @@ const PARAMS: Row[] = [
   ['r_{sed}', '底泥與水體耗氧 (20 °C)', `${BIO.rSed} mg/L/h`, '校正值'],
   ['\\theta', '溫度修正係數', `${BIO.theta}`, '假設值（文獻中 1.024 用於修正增氧傳輸係數；套用於生物反應為本模型簡化）'],
   ['K_{nat}', '自然再曝氣係數', `${BIO.kNat} 1/h`, '假設值'],
-  ['P_{aer}', '單台水車功率', `${AERATOR.powerKW} kW (2 HP)`, '⚠ 待組員依銘牌核對'],
+  ['P_{aer}', '單台水車功率', `${AERATOR.powerKW} kW (2 HP)`, '假設值'],
   ['SAE', '標準曝氣效率', `${AERATOR.sae} kg O₂/kWh`, 'Boyd (1998) 平均 2.2、範圍 1.1–3.0；取偏保守值'],
   ['N', '水車台數', `${AERATOR.count} 台`, '需求規格'],
   ['K_{aer}', '單台等效 KLa', `${kAer.toFixed(4)} 1/h`, '由規格推算'],

@@ -151,7 +151,8 @@ pres.addSection({ title: S1 });
   s.addImage({ path: A('v2/shade-cover.png'), x: 0, y: 0, w: W, h: H, objectName: 'cover-shade', altText: '漸層遮罩' });
   txt(s, '智慧低碳養殖', { x: L, y: 3.85, w: 10, h: 1.3, fontSize: 72, bold: true, color: 'FFFFFF' });
   txt(s, '預測水質，避開尖峰電價', { x: L, y: 5.15, w: 10, h: 0.65, fontSize: 30, color: 'E6EEF0' });
-  txt(s, '第四組　許庭耀　盧恩劭　劉宇軒', { x: L, y: 6.3, w: 11, h: 0.45, fontSize: 20, color: 'C7D3D8' });
+  txt(s, '第四組　許庭耀　盧恩劭　劉宇軒', { x: L, y: 6.15, w: 11, h: 0.45, fontSize: 20, color: 'C7D3D8' });
+  txt(s, '海洋永續發展科技概論 期末報告', { x: L, y: 6.65, w: 11, h: 0.4, fontSize: 16, color: 'A9BAC1' });
   notes(s, '海洋工程學系', 20,
     '各位老師、同學好，我們是海洋永續發展科技概論第四組，組員是許庭耀、盧恩劭、劉宇軒。今天報告的題目是「智慧低碳養殖：結合水質預測與動態電價之增氧最佳化控制系統」。' +
     '背景這張是台南七股的魚塭。我們想回答一個問題：養殖池的水車，能不能在不讓蝦子缺氧的前提下，少開一點、而且開在電價便宜的時段？');
@@ -300,16 +301,16 @@ chapter(S2, 2, '方法', '預測、最佳化、三層安全', '資訊工程學�
 }
 { // 電費與碳排
   const s = add('LIGHT', S2);
-  title(s, '電費與碳排怎麼算');
+  title(s, '電費、碳排怎麼算');
   const rows = [['電費', K.amber, 'v2/eq-cost.png'], ['碳排', K.teal, 'v2/eq-co2.png']];
   rows.forEach(([l, col, f], i) => {
     const y = 1.85 + i * 1.6;
     txt(s, l, { x: L, y, w: 1.6, h: 1.1, fontSize: 36, bold: true, color: col, valign: 'middle' });
     img(s, f, L + 1.9, y, { h: 1.1, name: path.basename(f, '.png') });
   });
-  txt(s, [{ text: `EF ＝ ${EF}`, options: { fontFace: NUM, bold: true, color: K.teal } }, { text: '　能源署 114 年度公告', options: { color: K.ink } }], { x: L, y: 5.25, w: CW, h: 0.6, fontSize: 26 });
+  txt(s, [{ text: `EF ＝ ${EF}`, options: { fontFace: NUM, bold: true, color: K.teal } }, { text: '　能源署 114 年度', options: { color: K.ink } }], { x: L, y: 5.25, w: CW, h: 0.6, fontSize: 26 });
   const tw = prm.tariff;
-  txt(s, [{ text: 'c(t)', options: { fontFace: 'Cambria Math', italic: true, color: K.amber } }, { text: '　台電低壓三段式電價', options: { color: K.ink } }], { x: L, y: 5.95, w: CW, h: 0.6, fontSize: 26 });
+  txt(s, [{ text: 'c(t)', options: { fontFace: 'Cambria Math', italic: true, color: K.amber } }, { text: '　台電低壓三段式電價（農漁業適用）', options: { color: K.ink } }], { x: L, y: 5.95, w: CW, h: 0.6, fontSize: 26 });
   notes(s, '機械工程學系', 20,
     `有了用電量，電費和碳排都是一行公式：台數乘功率乘時間，再乘上那個時段的電價，就是電費；乘上排碳係數，就是碳排。排碳係數用經濟部能源署公布的 114 年度電力排碳係數，每度 ${EF} 公斤。` +
     `電價用台電「農漁業適用低壓電力三段式時間電價」：夏月平日尖峰下午四點到十點每度 ${tw.peak} 元、半尖峰 ${tw.semi} 元、離峰 ${tw.off} 元；週六、週日比較便宜，月報第一天設為週一，週末套用對應電價。`);
@@ -544,9 +545,11 @@ pres.addSection({ title: SA });
       fontFace: FONT, fontSize: 17, color: K.ink, fill: { color: 'FBF8F2' }, valign: 'middle',
       border: { type: 'solid', pt: 0.75, color: K.line }, margin: [0.03, 0.12, 0.03, 0.12], objectName: `params-${p + 1}`,
     });
+    const hasLambda = prm.rows.slice(p * per, (p + 1) * per).some((r) => r[0].includes('λ'));
     notes(s, '被問到的系所', 0,
       '這是模型用到的全部參數，數值直接從程式的 config.ts 讀出。「需求規格」是題目或設計時訂下的條件；「假設值」是合理但未實測的設定；「校正值」是調整到讓模型重現三個典型行為；' +
-      `排碳係數 ${EF} 是能源署 114 年度公告；SAE 1.8 在 Boyd 1998 的範圍內；θ 是假設值；DO 閾值 4.0 是本研究設計值；電價是台電電價表附錄二的農漁業適用低壓電力三段式時間電價。`);
+      `排碳係數 ${EF} 是能源署 114 年度公告；SAE 1.8 在 Boyd 1998 的範圍內；θ 是假設值；DO 閾值 4.0 是本研究設計值；電價是台電電價表附錄二的農漁業適用低壓電力三段式時間電價；單台功率 1.5 kW 與 r_bio 是假設值。` +
+      (hasLambda ? '碳排權重 λ：碳費徵收對象為年排放 2.5 萬公噸以上的電力、燃氣供應業及製造業，養殖場不在範圍內，λ 為影子碳價。' : ''));
   }
 }
 { // B MPC 限制條件
@@ -602,8 +605,7 @@ pres.addSection({ title: SA });
   const refs = [
     ['經濟部能源署（2026）。114 年度電力排碳係數（2026-06-02 公布）。', 'https://www.moeaea.gov.tw/ecw/populace/content/wHandMenuFile.ashx?file_id=17083'],
     ['Boyd, C. E. (1998). Pond water aeration systems. Aquacultural Engineering, 18, 9–40.', 'https://ecowin.org/pdf/documents/Boyd%201998%20pond%20aeration%20systems.pdf'],
-    ['Poonkodi, A. et al. (2016). Water quality characteristics of Litopenaeus vannamei shrimp culture systems in Thoothukudi District. J. Exp. Zool. India, 19(1), 195–200.（原文單位為 ml/L，與本研究閾值的關係待查證）', 'https://connectjournals.com/file_full_text/2430901H_195-200.pdf'],
-    ['ETtoday 新聞雲（2024-10-07）。碳費拍板！一般費率每公噸 300 元。（環境部原始公告待查證）', 'https://www.ettoday.net/news/20241007/2830698.htm'],
+    ['數位時代（2024）。碳費拍板1噸300元！哪些企業符合優惠費率A、B？', 'https://www.bnext.com.tw/article/80775/carbon-fee-how-much-2024'],
     ['陳奕中（2015）。水產養殖節電現況及展望。農政與農情，第280期。', 'https://www.moa.gov.tw/ws.php?id=2503585'],
     ['農業部（無日期）。漁電共生相關文章（農政視野）。', 'https://www.moa.gov.tw/ws.php?id=2512822'],
     ['台灣電力公司（2025）。電價表（114年11月17日經濟部經授能字第11400334600號函同意備查），附錄二。', ''],
@@ -615,7 +617,7 @@ pres.addSection({ title: SA });
     if (u) runs.push({ text: u.length > 95 ? u.slice(0, 92) + '…' : u, options: { color: K.teal, fontSize: 12, hyperlink: { url: u }, breakLine: !last } });
   });
   txt(s, runs, { x: L, y: 1.5, w: CW, h: 5.45, fontSize: 16, paraSpaceAfter: 5, valign: 'top' });
-  notes(s, '全體（Q&A）', 0, '本報告引用的外部數字與來源，網址可直接點開。標「待查證」的是碳費的環境部原始公告，以及 DO 閾值文獻的單位。');
+  notes(s, '全體（Q&A）', 0, '本報告引用的外部數字與來源，網址可直接點開。');
 }
 const creditSlide = add('LIGHT', SA);
 title(creditSlide, '圖片來源');
@@ -626,13 +628,13 @@ function fillCredits() { // 所有頁面建立後才填表，才能涵蓋 3B 等
   const list = credits.filter((c0) => used.has(c0.file));
   const rows = [[{ text: '照片', options: { bold: true, color: K.muted, fill: { color: K.tint } } }, { text: '作者', options: { bold: true, color: K.muted, fill: { color: K.tint } } }, { text: '授權', options: { bold: true, color: K.muted, fill: { color: K.tint } } }, { text: '來源頁', options: { bold: true, color: K.muted, fill: { color: K.tint } } }]];
   list.forEach((c0) => rows.push([
-    { text: c0.title.replace(/^File:/, '').replace(/\.(jpe?g)$/i, '') },
-    { text: c0.author },
+    { text: c0.title.replace(/^File:/, '').replace(/\.(jpe?g)$/i, '').normalize('NFC'), options: /[\u3400-\u9fff]/.test(c0.title) ? {} : { fontFace: 'Segoe UI' } },
+    { text: c0.author.replace(/^vi:User:/, ''), options: { fontFace: 'Segoe UI' } },
     { text: c0.license },
     { text: '連結', options: { hyperlink: { url: c0.page }, color: K.teal } },
   ]));
   s.addTable(rows, {
-    x: L, y: 1.55, w: CW, colW: [6.3, 2.2, 1.8, 1.433], rowH: 0.5, fontFace: FONT, fontSize: 14, color: K.ink, valign: 'middle',
+    x: L, y: 1.55, w: CW, colW: [5.6, 2.9, 1.8, 1.433], rowH: 0.5, fontFace: FONT, fontSize: 14, color: K.ink, valign: 'middle',
     border: { type: 'solid', pt: 0.75, color: K.line }, margin: [0.03, 0.1, 0.03, 0.1], objectName: 'photo-credits',
   });
   txt(s, '依各授權條款標示作者與授權；照片經裁切。', { x: L, y: 6.75, w: 10, h: 0.4, fontSize: 16, color: K.muted });
